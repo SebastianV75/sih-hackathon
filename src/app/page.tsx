@@ -133,7 +133,7 @@ export default function Inicio() {
           <>
             <section
               aria-labelledby="titulo-inicio"
-              className="grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-14 lg:py-20"
+              className="grid items-center gap-8 py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14 lg:py-12"
             >
               <div>
                 <h1

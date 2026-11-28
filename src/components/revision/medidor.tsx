@@ -8,7 +8,7 @@ const CELDA: Record<Estado, string> = {
   visual: "bg-marca-visual text-tinta-marca",
   no_encontrado: "border-[1.5px] border-dashed border-error bg-fondo text-error",
   no_coincide: "bg-error text-sobre-acento",
-  sin_cita: "border border-borde bg-hundido text-texto-3",
+  sin_cita: "border border-control bg-hundido text-texto-3",
 };
 
 /** Una celda por dato, en el orden del documento. Aceptado = palomita sobre la celda. */
@@ -26,7 +26,9 @@ export function Medidor({
     { n: conteo.verificacion_visual, texto: "por cotejar en escaneo", estilo: "bg-marca-visual" },
     { n: conteo.no_encontrado, texto: "no encontrados", estilo: "border-[1.5px] border-dashed border-error" },
     { n: conteo.cita_no_coincide, texto: "cita no coincide", estilo: "bg-error" },
-  ];
+    // Valor presente sin documento ni cita (no sale del expediente): no cuenta como verificado ni como faltante.
+    { n: datos.filter((d) => d.estado === "sin_cita").length, texto: "con valor, sin cita", estilo: "border border-control bg-hundido", opcional: true },
+  ].filter((l) => !("opcional" in l && l.opcional) || l.n > 0);
   return (
     <div className="mt-6">
       <ul

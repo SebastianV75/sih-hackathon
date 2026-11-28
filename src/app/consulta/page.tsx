@@ -280,7 +280,7 @@ export default function Consulta() {
       {lg && (
         <aside
           aria-label="Documento y alertas"
-          className="sticky top-0 h-dvh min-w-0 self-start border-l border-borde bg-hundido"
+          className="sticky top-0 h-dvh min-w-0 self-start border-l border-borde bg-hundido xl:h-[calc(100dvh-4.75rem)]"
         >
           <PanelLateral
             pestana={pestana}

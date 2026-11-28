@@ -117,3 +117,32 @@ export const IconoCampana = ({ className }: P) => (
     <path d="M10 21h4" />
   </svg>
 );
+export const IconoMenos = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M5 12h14" />
+  </svg>
+);
+export const IconoMas = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M5 12h14" />
+    <path d="M12 5v14" />
+  </svg>
+);
+/** Página completa dentro del marco: esquinas hacia adentro. */
+export const IconoAjustarPagina = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M4 9V5a1 1 0 0 1 1-1h4" />
+    <path d="M15 4h4a1 1 0 0 1 1 1v4" />
+    <path d="M20 15v4a1 1 0 0 1-1 1h-4" />
+    <path d="M9 20H5a1 1 0 0 1-1-1v-4" />
+    <rect x="8.5" y="7.5" width="7" height="9" rx="1" />
+  </svg>
+);
+/** Mira sobre la cita. */
+export const IconoMira = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <circle cx="12" cy="12" r="6.5" />
+    <circle cx="12" cy="12" r="1.5" />
+    <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
+  </svg>
+);
