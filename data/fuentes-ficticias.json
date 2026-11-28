@@ -1,0 +1,103 @@
+{
+  "CVN190315AB1": {
+    "siger": {
+      "folioMercantil": "N-2019034871",
+      "denominacion": "Comercializadora Valle Norte, S.A. de C.V.",
+      "fechaInscripcion": "2019-03-28",
+      "actosInscritos": [
+        "Constitución de sociedad",
+        "Otorgamiento de poder general (escritura 51,730)"
+      ]
+    },
+    "listas": [],
+    "juicios": [],
+    "ine": [
+      {
+        "nombre": "Laura Patricia Garza Salinas",
+        "vigente": true,
+        "vigenciaHasta": "2031-05-14"
+      },
+      {
+        "nombre": "Héctor Manuel Rangel Cavazos",
+        "vigente": true,
+        "vigenciaHasta": "2030-02-20"
+      }
+    ],
+    "maps": {
+      "domicilio": "Avenida Ficticia 1250, Colonia Valle de Ejemplo, Monterrey, Nuevo León, C.P. 64000",
+      "tipoLugar": "oficina",
+      "coincideConGiro": true
+    },
+    "fechaConsulta": "2026-11-28"
+  },
+  "GIS180622KX4": {
+    "siger": {
+      "folioMercantil": "N-2018057302",
+      "denominacion": "Grupo Industrial Sierra Alta, S.A. de C.V.",
+      "fechaInscripcion": "2018-07-06",
+      "actosInscritos": [
+        "Constitución de sociedad"
+      ]
+    },
+    "listas": [],
+    "juicios": [
+      {
+        "tipo": "Civil",
+        "expediente": "1432/2023",
+        "juzgado": "Juzgado Tercero de Primera Instancia en Materia Civil de Saltillo (ficticio)",
+        "estado": "en trámite"
+      }
+    ],
+    "ine": [
+      {
+        "nombre": "Iván Eduardo Salgado Preciado",
+        "vigente": false,
+        "vigenciaHasta": "2024-06-30"
+      },
+      {
+        "nombre": "Gabriela Montserrat Orozco Villa",
+        "vigente": true,
+        "vigenciaHasta": "2032-09-12"
+      }
+    ],
+    "maps": {
+      "domicilio": "Carretera Ficticia kilómetro 14, Parque Industrial Ejemplo, Saltillo, Coahuila de Zaragoza, C.P. 25200",
+      "tipoLugar": "nave industrial",
+      "coincideConGiro": true
+    },
+    "fechaConsulta": "2026-11-28"
+  },
+  "LDD170908QZ5": {
+    "siger": {
+      "folioMercantil": "N-2017091156",
+      "denominacion": "Logística Desierto Dorado, S.A. de C.V.",
+      "fechaInscripcion": "2017-09-21",
+      "actosInscritos": [
+        "Constitución de sociedad",
+        "Otorgamiento de poder general (escritura 29,118)"
+      ]
+    },
+    "listas": [
+      {
+        "lista": "SAT 69-B",
+        "nombreBuscado": "Aurelio Zambrano Heredia",
+        "nombreEncontrado": "Aurelio Zamarano Heredia",
+        "similitud": 0.93
+      }
+    ],
+    "juicios": [],
+    "ine": [
+      {
+        "nombre": "Miguel Ángel Corral Soto",
+        "vigente": true,
+        "vigenciaHasta": "2029-11-03"
+      }
+    ],
+    "maps": {
+      "domicilio": "Calle Ficticia 480, Colonia Parque de Ejemplo, Hermosillo, Sonora, C.P. 83000",
+      "tipoLugar": "terreno baldío",
+      "coincideConGiro": false
+    },
+    "fechaConsulta": "2026-11-28"
+  }
+}

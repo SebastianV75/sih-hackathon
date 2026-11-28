@@ -1,0 +1,248 @@
+{
+  "datosGenerales": {
+    "denominacion": {
+      "valor": "Grupo Industrial Sierra Alta, S.A. de C.V.",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 2,
+      "cita": "Grupo Industrial Sierra Alta, S.A. de C.V."
+    },
+    "rfc": {
+      "valor": null,
+      "documento": null,
+      "pagina": null,
+      "cita": null
+    },
+    "fechaConstitucion": {
+      "valor": "2018-06-22",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 1,
+      "cita": "22 de junio de 2018"
+    },
+    "numeroEscritura": {
+      "valor": "33,902",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 1,
+      "cita": "ESCRITURA NÚMERO 33,902"
+    },
+    "notario": {
+      "valor": "Lic. Patricia Iliana Zepeda Lozano",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 1,
+      "cita": "Lic. Patricia Iliana Zepeda"
+    },
+    "ciudadNotaria": {
+      "valor": "Saltillo, Coahuila de Zaragoza",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 1,
+      "cita": "Saltillo, Coahuila de Zaragoza"
+    },
+    "folioMercantil": {
+      "valor": "N-2018057302",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 3,
+      "cita": "N-2018057302"
+    },
+    "domicilioSocial": {
+      "valor": "Saltillo, Coahuila de Zaragoza (Carretera Ficticia kilómetro 14, Parque Industrial Ejemplo, C.P. 25200)",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 2,
+      "cita": "la ciudad de Saltillo, Coahuila de Zaragoza"
+    },
+    "duracion": {
+      "valor": "75 años",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 2,
+      "cita": "La duración de la sociedad será de 75 años"
+    }
+  },
+  "objetoSocial": {
+    "valor": "la fabricación, ensamble, transformación y venta de componentes metálicos, estructuras y herramientas para la industria manufacturera.",
+    "documento": "acta-constitutiva.pdf",
+    "pagina": 2,
+    "cita": "la fabricación"
+  },
+  "capitalSocial": {
+    "capitalTotal": {
+      "valor": "$2,000,000.00 M.N.",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 2,
+      "cita": "$2,000,000.00 M.N."
+    },
+    "accionistas": [
+      {
+        "nombre": {
+          "valor": "Rodrigo Aníbal Ledezma Fierro",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "Rodrigo Aníbal Ledezma Fierro"
+        },
+        "acciones": {
+          "valor": "1,100",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "1,100 acciones"
+        },
+        "porcentaje": {
+          "valor": "55%",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "55% del capital social"
+        }
+      },
+      {
+        "nombre": {
+          "valor": "Gabriela Montserrat Orozco Villa",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "Gabriela Montserrat Orozco Villa"
+        },
+        "acciones": {
+          "valor": "500",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "500 acciones"
+        },
+        "porcentaje": {
+          "valor": "25%",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "25% del capital social"
+        }
+      },
+      {
+        "nombre": {
+          "valor": "Fernando Ismael Ledezma Fierro",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "Fernando Ismael Ledezma Fierro"
+        },
+        "acciones": {
+          "valor": "400",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "400 acciones"
+        },
+        "porcentaje": {
+          "valor": "20%",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "20% del capital social"
+        }
+      }
+    ]
+  },
+  "administracion": {
+    "tipo": {
+      "valor": "Administrador Único",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 3,
+      "cita": "Administrador Único"
+    },
+    "integrantes": [
+      {
+        "nombre": {
+          "valor": "Rodrigo Aníbal Ledezma Fierro",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 3,
+          "cita": "Rodrigo Aníbal Ledezma Fierro"
+        },
+        "cargo": {
+          "valor": "Administrador Único (original; sustituido por la escritura 37,481)",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 3,
+          "cita": "Administrador Único"
+        }
+      },
+      {
+        "nombre": {
+          "valor": "Gabriela Montserrat Orozco Villa",
+          "documento": "reforma-estatutos.pdf",
+          "pagina": 2,
+          "cita": "Gabriela Montserrat Orozco Villa"
+        },
+        "cargo": {
+          "valor": "Administradora Única (vigente desde la escritura 37,481)",
+          "documento": "reforma-estatutos.pdf",
+          "pagina": 2,
+          "cita": "nueva Administradora Única"
+        }
+      }
+    ]
+  },
+  "apoderados": [
+    {
+      "nombre": {
+        "valor": "Iván Eduardo Salgado Preciado",
+        "documento": "poder-especial.pdf",
+        "pagina": 1,
+        "cita": "Iván Eduardo Salgado"
+      },
+      "escritura": {
+        "valor": "34,610",
+        "documento": "poder-especial.pdf",
+        "pagina": 1,
+        "cita": "ESCRITURA NÚMERO 34,610"
+      },
+      "fecha": {
+        "valor": "2019-03-14",
+        "documento": "poder-especial.pdf",
+        "pagina": 1,
+        "cita": "14 de marzo de 2019"
+      },
+      "facultades": {
+        "pleitosCobranzas": {
+          "valor": "sí",
+          "documento": "poder-especial.pdf",
+          "pagina": 1,
+          "cita": "Poder especial para pleitos y cobranzas"
+        },
+        "actosAdministracion": {
+          "valor": "sí",
+          "documento": "poder-especial.pdf",
+          "pagina": 1,
+          "cita": "Poder especial para actos de administración"
+        },
+        "actosDominio": {
+          "valor": "no",
+          "documento": null,
+          "pagina": null,
+          "cita": null
+        },
+        "titulosCredito": {
+          "valor": "no",
+          "documento": null,
+          "pagina": null,
+          "cita": null
+        }
+      },
+      "revocado": {
+        "valor": "no",
+        "documento": null,
+        "pagina": null,
+        "cita": null
+      }
+    }
+  ],
+  "reformas": [
+    {
+      "escritura": {
+        "valor": "37,481",
+        "documento": "reforma-estatutos.pdf",
+        "pagina": 1,
+        "cita": "ESCRITURA NÚMERO 37,481"
+      },
+      "fecha": {
+        "valor": "2022-09-09",
+        "documento": "reforma-estatutos.pdf",
+        "pagina": 1,
+        "cita": "9 de septiembre de 2022"
+      },
+      "descripcion": {
+        "valor": "Cambio de denominación a Sierra Alta Manufacturas, S.A. de C.V. y sustitución del Administrador Único (Gabriela Montserrat Orozco Villa en lugar de Rodrigo Aníbal Ledezma Fierro); pendiente de inscripción",
+        "documento": "reforma-estatutos.pdf",
+        "pagina": 2,
+        "cita": "denomine Sierra Alta Manufacturas, S.A. de C.V."
+      }
+    }
+  ]
+}

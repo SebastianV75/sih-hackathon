@@ -1,0 +1,227 @@
+{
+  "datosGenerales": {
+    "denominacion": {
+      "valor": "Comercializadora Valle Norte, S.A. de C.V.",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 2,
+      "cita": "Comercializadora Valle Norte, S.A. de C.V."
+    },
+    "rfc": {
+      "valor": "CVN190315AB1",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 3,
+      "cita": "CVN190315AB1"
+    },
+    "fechaConstitucion": {
+      "valor": "2019-03-15",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 1,
+      "cita": "15 de marzo de 2019"
+    },
+    "numeroEscritura": {
+      "valor": "48,215",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 1,
+      "cita": "ESCRITURA NÚMERO 48,215"
+    },
+    "notario": {
+      "valor": "Lic. Ernesto Baltazar Quintanilla Ovalle",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 1,
+      "cita": "Lic. Ernesto Baltazar Quintanilla"
+    },
+    "ciudadNotaria": {
+      "valor": "Monterrey, Nuevo León",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 1,
+      "cita": "Monterrey, Nuevo León"
+    },
+    "folioMercantil": {
+      "valor": "N-2019034871",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 3,
+      "cita": "N-2019034871"
+    },
+    "domicilioSocial": {
+      "valor": "Monterrey, Nuevo León (Avenida Ficticia 1250, Colonia Valle de Ejemplo, C.P. 64000)",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 2,
+      "cita": "la ciudad de Monterrey, Nuevo León"
+    },
+    "duracion": {
+      "valor": "99 años",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 2,
+      "cita": "La duración de la sociedad será de 99 años"
+    }
+  },
+  "objetoSocial": {
+    "valor": "la compra, venta, distribución, importación y exportación de abarrotes, productos de consumo y artículos para el hogar, así como la prestación de servicios de comercialización y logística relacionados.",
+    "documento": "acta-constitutiva.pdf",
+    "pagina": 2,
+    "cita": "la compra"
+  },
+  "capitalSocial": {
+    "capitalTotal": {
+      "valor": "$1,000,000.00 M.N.",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 2,
+      "cita": "$1,000,000.00 M.N."
+    },
+    "accionistas": [
+      {
+        "nombre": {
+          "valor": "Héctor Manuel Rangel Cavazos",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "Héctor Manuel Rangel Cavazos"
+        },
+        "acciones": {
+          "valor": "600",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "600 acciones"
+        },
+        "porcentaje": {
+          "valor": "60%",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "60% del capital social"
+        }
+      },
+      {
+        "nombre": {
+          "valor": "Marisol Elena Treviño Ibarra",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "Marisol Elena Treviño Ibarra"
+        },
+        "acciones": {
+          "valor": "300",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "300 acciones"
+        },
+        "porcentaje": {
+          "valor": "30%",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "30% del capital social"
+        }
+      },
+      {
+        "nombre": {
+          "valor": "Jorge Luis Cantú Ramos",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "Jorge Luis Cantú Ramos"
+        },
+        "acciones": {
+          "valor": "100",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "100 acciones"
+        },
+        "porcentaje": {
+          "valor": "10%",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "10% del capital social"
+        }
+      }
+    ]
+  },
+  "administracion": {
+    "tipo": {
+      "valor": "Administrador Único",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 3,
+      "cita": "Administrador Único"
+    },
+    "integrantes": [
+      {
+        "nombre": {
+          "valor": "Héctor Manuel Rangel Cavazos",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 3,
+          "cita": "Héctor Manuel Rangel Cavazos"
+        },
+        "cargo": {
+          "valor": "Administrador Único",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 3,
+          "cita": "Administrador Único"
+        }
+      },
+      {
+        "nombre": {
+          "valor": "Jorge Luis Cantú Ramos",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 3,
+          "cita": "Jorge Luis Cantú Ramos"
+        },
+        "cargo": {
+          "valor": "Comisario",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 3,
+          "cita": "Comisario"
+        }
+      }
+    ]
+  },
+  "apoderados": [
+    {
+      "nombre": {
+        "valor": "Laura Patricia Garza Salinas",
+        "documento": "poder-general.pdf",
+        "pagina": 1,
+        "cita": "Laura Patricia Garza"
+      },
+      "escritura": {
+        "valor": "51,730",
+        "documento": "poder-general.pdf",
+        "pagina": 1,
+        "cita": "ESCRITURA NÚMERO 51,730"
+      },
+      "fecha": {
+        "valor": "2021-08-12",
+        "documento": "poder-general.pdf",
+        "pagina": 1,
+        "cita": "12 de agosto de 2021"
+      },
+      "facultades": {
+        "pleitosCobranzas": {
+          "valor": "sí",
+          "documento": "poder-general.pdf",
+          "pagina": 1,
+          "cita": "Poder general para pleitos y cobranzas"
+        },
+        "actosAdministracion": {
+          "valor": "sí",
+          "documento": "poder-general.pdf",
+          "pagina": 1,
+          "cita": "Poder general para actos de administración"
+        },
+        "actosDominio": {
+          "valor": "sí",
+          "documento": "poder-general.pdf",
+          "pagina": 1,
+          "cita": "Poder general para actos de dominio"
+        },
+        "titulosCredito": {
+          "valor": "sí",
+          "documento": "poder-general.pdf",
+          "pagina": 2,
+          "cita": "Facultad para suscribir títulos de crédito"
+        }
+      },
+      "revocado": {
+        "valor": "no",
+        "documento": null,
+        "pagina": null,
+        "cita": null
+      }
+    }
+  ],
+  "reformas": []
+}

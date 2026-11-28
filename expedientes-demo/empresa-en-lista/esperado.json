@@ -1,0 +1,241 @@
+{
+  "datosGenerales": {
+    "denominacion": {
+      "valor": "Logística Desierto Dorado, S.A. de C.V.",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 2,
+      "cita": "Logística Desierto Dorado, S.A. de C.V."
+    },
+    "rfc": {
+      "valor": "LDD170908QZ5",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 3,
+      "cita": "LDD170908QZ5"
+    },
+    "fechaConstitucion": {
+      "valor": "2017-09-08",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 1,
+      "cita": "8 de septiembre de 2017"
+    },
+    "numeroEscritura": {
+      "valor": "27,764",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 1,
+      "cita": "ESCRITURA NÚMERO 27,764"
+    },
+    "notario": {
+      "valor": "Lic. Mariana Itzel Beltrán Cuéllar",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 1,
+      "cita": "Lic. Mariana Itzel Beltrán Cuéllar"
+    },
+    "ciudadNotaria": {
+      "valor": "Hermosillo, Sonora",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 1,
+      "cita": "Hermosillo, Sonora"
+    },
+    "folioMercantil": {
+      "valor": "N-2017091156",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 3,
+      "cita": "N-2017091156"
+    },
+    "domicilioSocial": {
+      "valor": "Hermosillo, Sonora (Calle Ficticia 480, Colonia Parque de Ejemplo, C.P. 83000)",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 2,
+      "cita": "la ciudad de Hermosillo, Sonora"
+    },
+    "duracion": {
+      "valor": "indefinida",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 2,
+      "cita": "La duración de la sociedad será de indefinida"
+    }
+  },
+  "objetoSocial": {
+    "valor": "la prestación de servicios de transporte terrestre de carga, almacenaje, distribución y logística, así como el arrendamiento de equipo de transporte.",
+    "documento": "acta-constitutiva.pdf",
+    "pagina": 2,
+    "cita": "la prestación de servicios de transporte terrestre de"
+  },
+  "capitalSocial": {
+    "capitalTotal": {
+      "valor": "$3,000,000.00 M.N.",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 2,
+      "cita": "$3,000,000.00 M.N."
+    },
+    "accionistas": [
+      {
+        "nombre": {
+          "valor": "Ramón Eduardo Bustamante Quiroga",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "Ramón Eduardo Bustamante Quiroga"
+        },
+        "acciones": {
+          "valor": "1,350",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "1,350 acciones"
+        },
+        "porcentaje": {
+          "valor": "45%",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "45% del capital social"
+        }
+      },
+      {
+        "nombre": {
+          "valor": "Aurelio Zambrano Heredia",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "Aurelio Zambrano Heredia"
+        },
+        "acciones": {
+          "valor": "1,050",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "1,050 acciones"
+        },
+        "porcentaje": {
+          "valor": "35%",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "35% del capital social"
+        }
+      },
+      {
+        "nombre": {
+          "valor": "Dulce Karina Ochoa Ibarra",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "Dulce Karina Ochoa Ibarra"
+        },
+        "acciones": {
+          "valor": "600",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "600 acciones"
+        },
+        "porcentaje": {
+          "valor": "20%",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 2,
+          "cita": "20% del capital social"
+        }
+      }
+    ]
+  },
+  "administracion": {
+    "tipo": {
+      "valor": "Consejo de Administración",
+      "documento": "acta-constitutiva.pdf",
+      "pagina": 3,
+      "cita": "de Administración"
+    },
+    "integrantes": [
+      {
+        "nombre": {
+          "valor": "Ramón Eduardo Bustamante Quiroga",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 3,
+          "cita": "Ramón Eduardo Bustamante Quiroga"
+        },
+        "cargo": {
+          "valor": "Presidente",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 3,
+          "cita": "como Presidente"
+        }
+      },
+      {
+        "nombre": {
+          "valor": "Aurelio Zambrano Heredia",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 3,
+          "cita": "Aurelio Zambrano Heredia"
+        },
+        "cargo": {
+          "valor": "Secretario",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 3,
+          "cita": "Secretario"
+        }
+      },
+      {
+        "nombre": {
+          "valor": "Dulce Karina Ochoa Ibarra",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 3,
+          "cita": "Dulce Karina Ochoa Ibarra"
+        },
+        "cargo": {
+          "valor": "Consejera",
+          "documento": "acta-constitutiva.pdf",
+          "pagina": 3,
+          "cita": "como Consejera"
+        }
+      }
+    ]
+  },
+  "apoderados": [
+    {
+      "nombre": {
+        "valor": "Miguel Ángel Corral Soto",
+        "documento": "poder-general.pdf",
+        "pagina": 1,
+        "cita": "Miguel Ángel Corral"
+      },
+      "escritura": {
+        "valor": "29,118",
+        "documento": "poder-general.pdf",
+        "pagina": 1,
+        "cita": "ESCRITURA NÚMERO 29,118"
+      },
+      "fecha": {
+        "valor": "2020-02-03",
+        "documento": "poder-general.pdf",
+        "pagina": 1,
+        "cita": "3 de febrero de 2020"
+      },
+      "facultades": {
+        "pleitosCobranzas": {
+          "valor": "sí",
+          "documento": "poder-general.pdf",
+          "pagina": 1,
+          "cita": "Poder general para pleitos y cobranzas"
+        },
+        "actosAdministracion": {
+          "valor": "sí",
+          "documento": "poder-general.pdf",
+          "pagina": 1,
+          "cita": "Poder general para actos de administración"
+        },
+        "actosDominio": {
+          "valor": "sí",
+          "documento": "poder-general.pdf",
+          "pagina": 1,
+          "cita": "Poder general para actos de dominio"
+        },
+        "titulosCredito": {
+          "valor": "sí",
+          "documento": "poder-general.pdf",
+          "pagina": 2,
+          "cita": "Facultad para suscribir títulos de crédito"
+        }
+      },
+      "revocado": {
+        "valor": "no",
+        "documento": null,
+        "pagina": null,
+        "cita": null
+      }
+    }
+  ],
+  "reformas": []
+}
