@@ -176,7 +176,7 @@ Sirve un PDF de `expedientes-demo/` en línea, para abrir la fuente de un dato. 
 
 ## Interfaz
 
-Descrita según el diseño del PR #3 (rama `feat/interfaz`), **en revisión**. No cambia el motor, las plantillas ni las rutas de API.
+Integrada en `main` (PR #3). No cambia el motor, las plantillas ni las rutas de API.
 
 - **Inicio**: selector de plantilla, formulario generado desde `entradas`, arrastrar y soltar PDF, expedientes de demostración y panel de progreso.
 - **Revisión**: contadores de verificación y documentos; tablas por sección con campo, valor editable, fuente (cita al pasar el cursor, clic abre el PDF en la página), estado de verificación y aceptación; alertas por prioridad y fuentes externas simuladas al lado; barra de cierre con estatus, observaciones y descarga del Word.

@@ -1,342 +1,283 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { guardarArchivos } from "@/components/archivos";
-import {
-  IconoArchivo,
-  IconoCheck,
-  IconoSubir,
-  IconoX,
-} from "@/components/iconos";
+import { IconoAlerta } from "@/components/iconos";
+import { Progreso } from "@/components/inicio/progreso";
+import { ZonaArchivos } from "@/components/inicio/zona-archivos";
+import { Marca } from "@/components/marca";
+import type { Demo, Entrada } from "@/motor/tipos";
 
-const DEMOS = [
-  {
-    slug: "empresa-limpia",
-    razonSocial: "Comercializadora Valle Norte, S.A. de C.V.",
-    rfc: "CVN190315AB1",
-    titulo: "Empresa limpia",
-    desc: "Expediente completo, sin hallazgos relevantes.",
-    tono: "bg-emerald-500",
-  },
-  {
-    slug: "empresa-con-problemas",
-    razonSocial: "Grupo Industrial Sierra Alta, S.A. de C.V.",
-    rfc: "GIS180622KX4",
-    titulo: "Empresa con problemas",
-    desc: "Inconsistencias, poder revocado y datos sin respaldo.",
-    tono: "bg-amber-500",
-  },
-  {
-    slug: "empresa-en-lista",
-    razonSocial: "Logística Desierto Dorado, S.A. de C.V.",
-    rfc: "LDD170908QZ5",
-    titulo: "Empresa en lista 69-B",
-    desc: "Coincidencia en listas del SAT y alertas de alto nivel.",
-    tono: "bg-rose-500",
-  },
-];
+type InfoPlantilla = {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  entradas: Entrada[];
+  demos: Demo[];
+};
 
-const PASOS = [
-  "Leyendo documentos",
-  "Extrayendo datos",
-  "Verificando citas",
-  "Consultando fuentes",
-  "Generando alertas",
-];
-
+const PREFERIDA = "dictamen-persona-moral";
 const RFC_RE = /^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/;
+const esRfc = (id: string) => id.toLowerCase() === "rfc";
+const EJEMPLOS: Record<string, string> = {
+  razonSocial: "Comercializadora Ejemplo, S.A. de C.V.…",
+  rfc: "ABC190315T12…",
+  nombre: "María Pérez Ejemplo…",
+  domicilioDeclarado: "Calle Ejemplo 100, Colonia Centro, C.P. 31000…",
+};
 
-function tamano(n: number) {
-  return n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.ceil(n / 1024)} KB`;
-}
+const AVISO = "flex items-start gap-2 rounded-lg bg-error-suave p-3 text-sm text-error";
 
 export default function Inicio() {
   const router = useRouter();
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [razonSocial, setRazonSocial] = useState("");
-  const [rfc, setRfc] = useState("");
+  const [plantillas, setPlantillas] = useState<InfoPlantilla[] | null>(null);
+  const [errorCarga, setErrorCarga] = useState(false);
+  const [recarga, setRecarga] = useState(0);
+  const [idElegido, setIdElegido] = useState(PREFERIDA);
+  const [valores, setValores] = useState<Record<string, string>>({});
   const [archivos, setArchivos] = useState<File[]>([]);
-  const [arrastrando, setArrastrando] = useState(false);
-  const [cargando, setCargando] = useState(false);
-  const [demoActivo, setDemoActivo] = useState<string | null>(null);
-  const [paso, setPaso] = useState(0);
-  const [error, setError] = useState<string | null>(null);
+  const [proceso, setProceso] = useState<{ demo: boolean } | null>(null);
+  const [error, setError] = useState<{ origen: "formulario" | "demo"; texto: string } | null>(null);
   const [intentado, setIntentado] = useState(false);
 
   useEffect(() => {
-    if (!cargando) return;
-    const cada = demoActivo ? 1800 : 11000;
-    const t = setInterval(() => setPaso((p) => Math.min(p + 1, PASOS.length - 1)), cada);
-    return () => clearInterval(t);
-  }, [cargando, demoActivo]);
+    let vigente = true;
+    fetch("/api/plantillas")
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((lista: InfoPlantilla[]) => vigente && setPlantillas(lista))
+      .catch(() => vigente && setErrorCarga(true));
+    return () => {
+      vigente = false;
+    };
+  }, [recarga]);
 
-  const rfcValido = RFC_RE.test(rfc);
-  const errores = {
-    razon: razonSocial.trim() === "" ? "Ingresa la razón social." : null,
-    rfc: !rfcValido ? "RFC con formato inválido (ej. ABC123456T12)." : null,
-    files: archivos.length === 0 ? "Agrega al menos un PDF." : null,
-  };
+  const plantilla = plantillas?.find((p) => p.id === idElegido) ?? plantillas?.[0];
 
-  function agregar(lista: FileList | File[]) {
-    const pdfs = Array.from(lista).filter(
-      (f) => f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf"),
-    );
-    setArchivos((prev) => {
-      const nombres = new Set(prev.map((f) => f.name));
-      return [...prev, ...pdfs.filter((f) => !nombres.has(f.name))];
-    });
+  function errorDe(e: Entrada): string | null {
+    const v = (valores[e.id] ?? "").trim();
+    if (!v) return e.requerido ? `Falta el campo «${e.etiqueta}». Escríbelo para continuar.` : null;
+    if (esRfc(e.id) && !RFC_RE.test(v)) return "El RFC no tiene el formato correcto. Usa 12 o 13 caracteres, como ABC190315T12.";
+    return null;
   }
+  const errorArchivos = intentado && archivos.length === 0 ? "Falta el expediente. Agrega al menos un PDF." : null;
 
-  async function enviar(demo?: (typeof DEMOS)[number]) {
+  async function enviar(demo?: Demo) {
+    if (!plantilla) return;
     setError(null);
     if (!demo) {
       setIntentado(true);
-      if (errores.razon || errores.rfc || errores.files) return;
+      const invalida = plantilla.entradas.find((e) => errorDe(e));
+      if (invalida) {
+        document.getElementById(`entrada-${invalida.id}`)?.focus();
+        return;
+      }
+      if (archivos.length === 0) return;
     }
-    setCargando(true);
-    setDemoActivo(demo?.slug ?? null);
-    setPaso(0);
+    setProceso({ demo: !!demo });
+    window.scrollTo({ top: 0 });
     try {
       const fd = new FormData();
+      fd.set("plantilla", plantilla.id);
       if (demo) {
         fd.set("demo", demo.slug);
-        fd.set("razonSocial", demo.razonSocial);
-        fd.set("rfc", demo.rfc);
+        for (const [k, v] of Object.entries(demo.entradas)) fd.set(k, v);
+        guardarArchivos([]);
       } else {
-        fd.set("razonSocial", razonSocial.trim());
-        fd.set("rfc", rfc);
+        for (const e of plantilla.entradas) fd.set(e.id, (valores[e.id] ?? "").trim());
         for (const f of archivos) fd.append("files", f);
         guardarArchivos(archivos);
       }
-      const res = await fetch("/api/consulta", { method: "POST", body: fd });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error ?? "Error al procesar el expediente.");
+      const res = await fetch("/api/consulta", { method: "POST", body: fd }).catch(() => {
+        throw new Error("No hubo conexión con el servidor. Revisa tu red y vuelve a intentarlo.");
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json) {
+        throw new Error(
+          json?.error ?? `No se pudo procesar el expediente (código ${res.status}). Prueba un expediente de demostración.`,
+        );
+      }
       sessionStorage.setItem("resultado", JSON.stringify(json));
       router.push("/consulta");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Error desconocido.");
-      setCargando(false);
+      setProceso(null);
+      setError({
+        origen: demo ? "demo" : "formulario",
+        texto: e instanceof Error ? e.message : "Ocurrió un error desconocido.",
+      });
     }
   }
 
-  const campo =
-    "mt-1.5 w-full rounded-lg border bg-white px-3.5 py-2.5 text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-acento focus:ring-2 focus:ring-acento/20";
-
   return (
-    <main className="mx-auto w-full max-w-3xl px-5 py-12 sm:py-16">
-      <header className="text-center">
-        <div className="inline-flex items-center gap-2.5">
-          <span className="grid h-9 w-9 place-items-center rounded-lg bg-acento text-lg font-bold text-white">
-            S
-          </span>
-          <span className="text-3xl font-semibold tracking-tight text-slate-900">Socius</span>
-        </div>
-        <p className="mt-3 text-lg text-slate-600">
-          Del expediente al dictamen, con la fuente de cada dato
-        </p>
+    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:py-12">
+      <header>
+        <h1>
+          <Marca grande />
+        </h1>
+        <p className="mt-3 text-lg text-texto">Del expediente al documento, con la fuente de cada dato</p>
+        <p className="mt-1 text-sm text-texto-2">Sin inventar nada: cada dato con su fuente.</p>
       </header>
 
-      {cargando ? (
-        <section
-          className="mt-10 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm"
-          aria-live="polite"
-        >
-          <h2 className="text-lg font-semibold text-slate-900">Procesando el expediente</h2>
-          <p className="mt-1 text-sm text-slate-500">
-            {demoActivo
-              ? "Cargando expediente de demostración."
-              : "Esto puede tardar hasta un minuto y medio. No cierres la página."}
+      {proceso && plantilla ? (
+        <Progreso demo={proceso.demo} titulo={`Generando: ${plantilla.nombre}`} />
+      ) : errorCarga ? (
+        <div role="alert" className="mt-8 max-w-md">
+          <p className={AVISO}>
+            <IconoAlerta className="mt-0.5 size-4 shrink-0" />
+            No se pudieron cargar las plantillas porque el servidor no respondió. Revisa tu conexión y reintenta.
           </p>
-          <ol className="mt-6 space-y-3">
-            {PASOS.map((p, i) => {
-              const hecho = i < paso;
-              const actual = i === paso;
-              return (
-                <li key={p} className="flex items-center gap-3">
-                  <span
-                    className={`grid h-6 w-6 place-items-center rounded-full text-xs ${
-                      hecho
-                        ? "bg-emerald-600 text-white"
-                        : actual
-                          ? "border-2 border-acento"
-                          : "border border-slate-300"
-                    }`}
-                  >
-                    {hecho ? (
-                      <IconoCheck className="h-3.5 w-3.5" />
-                    ) : actual ? (
-                      <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-acento" />
-                    ) : null}
-                  </span>
-                  <span
-                    className={
-                      actual
-                        ? "font-medium text-slate-900"
-                        : hecho
-                          ? "text-slate-600"
-                          : "text-slate-400"
-                    }
-                  >
-                    {p}
-                    {actual && "…"}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-          <div className="mt-6 h-1.5 overflow-hidden rounded-full bg-slate-100">
-            <div
-              className="h-full rounded-full bg-acento transition-all duration-700"
-              style={{ width: `${((paso + 1) / PASOS.length) * 100}%` }}
-            />
-          </div>
-        </section>
+          <button
+            type="button"
+            onClick={() => {
+              setErrorCarga(false);
+              setRecarga((n) => n + 1);
+            }}
+            className="presionable mt-3 h-10 rounded-lg bg-acento px-4 font-medium text-sobre-acento hover:bg-acento-fuerte"
+          >
+            Reintentar
+          </button>
+        </div>
+      ) : !plantilla ? (
+        <div className="mt-8 space-y-4" aria-busy="true" aria-label="Cargando plantillas">
+          <div className="h-24 animate-pulse rounded-xl bg-hundido" />
+          <div className="h-80 animate-pulse rounded-xl bg-hundido" />
+        </div>
       ) : (
-        <>
+        <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
           <form
             noValidate
             onSubmit={(e) => {
               e.preventDefault();
               enviar();
             }}
-            className="mt-10 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+            className="min-w-0 rounded-xl border border-borde bg-superficie p-4"
           >
-            <div className="grid gap-5 sm:grid-cols-5">
-              <label className="block text-sm font-medium text-slate-700 sm:col-span-3">
-                Razón social
-                <input
-                  value={razonSocial}
-                  onChange={(e) => setRazonSocial(e.target.value)}
-                  placeholder="Comercializadora Ejemplo, S.A. de C.V."
-                  className={`${campo} ${intentado && errores.razon ? "border-rose-400" : "border-slate-300"}`}
-                />
-                {intentado && errores.razon && (
-                  <span className="mt-1 block text-xs font-normal text-rose-600">{errores.razon}</span>
-                )}
-              </label>
-              <label className="block text-sm font-medium text-slate-700 sm:col-span-2">
-                RFC
-                <input
-                  value={rfc}
-                  onChange={(e) => setRfc(e.target.value.toUpperCase().replace(/\s/g, ""))}
-                  maxLength={13}
-                  placeholder="ABC190315XX1"
-                  className={`${campo} font-mono tracking-wide ${
-                    (intentado || rfc.length >= 12) && errores.rfc ? "border-rose-400" : "border-slate-300"
-                  }`}
-                />
-                {(intentado || rfc.length >= 12) && errores.rfc && (
-                  <span className="mt-1 block text-xs font-normal text-rose-600">{errores.rfc}</span>
-                )}
-              </label>
-            </div>
-
-            <div className="mt-5">
-              <span className="text-sm font-medium text-slate-700">Expediente corporativo (PDF)</span>
-              <div
-                role="button"
-                tabIndex={0}
-                onClick={() => inputRef.current?.click()}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") inputRef.current?.click();
-                }}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setArrastrando(true);
-                }}
-                onDragLeave={() => setArrastrando(false)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setArrastrando(false);
-                  agregar(e.dataTransfer.files);
-                }}
-                className={`mt-1.5 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-8 text-center transition ${
-                  arrastrando
-                    ? "border-acento bg-blue-50"
-                    : intentado && errores.files
-                      ? "border-rose-300 bg-rose-50/40"
-                      : "border-slate-300 bg-slate-50 hover:border-slate-400"
-                }`}
-              >
-                <IconoSubir className="h-6 w-6 text-slate-400" />
-                <p className="mt-2 text-sm text-slate-700">
-                  Arrastra aquí los PDFs o <span className="font-medium text-acento underline">selecciónalos</span>
-                </p>
-                <p className="mt-0.5 text-xs text-slate-500">Acta constitutiva, poderes, reformas…</p>
-                <input
-                  ref={inputRef}
-                  type="file"
-                  accept="application/pdf"
-                  multiple
-                  className="hidden"
-                  onChange={(e) => {
-                    if (e.target.files) agregar(e.target.files);
-                    e.target.value = "";
-                  }}
-                />
+            <fieldset>
+              <legend className="text-sm font-medium">Formato a llenar</legend>
+              <div className="mt-2 rounded-xl bg-hundido p-1">
+                {plantillas!.map((p) => {
+                  const activa = p.id === plantilla.id;
+                  return (
+                    <label
+                      key={p.id}
+                      className={`flex cursor-pointer items-start gap-3 rounded-lg p-3 has-focus-visible:outline-2 has-focus-visible:outline-acento ${
+                        activa ? "bg-superficie" : "hover:bg-acento-suave"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="plantilla"
+                        value={p.id}
+                        checked={activa}
+                        onChange={() => {
+                          setIdElegido(p.id);
+                          setIntentado(false);
+                          setError(null);
+                        }}
+                        className="mt-1 size-4 shrink-0 accent-acento"
+                      />
+                      <span className="min-w-0">
+                        <span className="block font-medium">{p.nombre}</span>
+                        {activa && <span className="mt-1 block text-sm text-texto-2">{p.descripcion}</span>}
+                      </span>
+                    </label>
+                  );
+                })}
               </div>
-              {intentado && errores.files && (
-                <span className="mt-1 block text-xs text-rose-600">{errores.files}</span>
-              )}
-              {archivos.length > 0 && (
-                <ul className="mt-3 divide-y divide-slate-100 rounded-lg border border-slate-200">
-                  {archivos.map((f) => (
-                    <li key={f.name} className="flex items-center gap-3 px-3 py-2 text-sm">
-                      <IconoArchivo className="shrink-0 text-slate-400" />
-                      <span className="min-w-0 flex-1 truncate text-slate-800">{f.name}</span>
-                      <span className="text-xs text-slate-500">{tamano(f.size)}</span>
-                      <button
-                        type="button"
-                        aria-label={`Quitar ${f.name}`}
-                        onClick={() => setArchivos((p) => p.filter((x) => x !== f))}
-                        className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                      >
-                        <IconoX className="h-3.5 w-3.5" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+            </fieldset>
 
-            {error && (
-              <p className="mt-5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
-                {error}
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              {plantilla.entradas.map((e) => {
+                const rfc = esRfc(e.id);
+                const v = valores[e.id] ?? "";
+                const err = intentado || (rfc && v.length >= 12) ? errorDe(e) : null;
+                return (
+                  <div key={e.id} className="min-w-0">
+                    <label htmlFor={`entrada-${e.id}`} className="text-sm font-medium">
+                      {e.etiqueta}
+                      {!e.requerido && <span className="font-normal text-texto-3"> (opcional)</span>}
+                    </label>
+                    <input
+                      id={`entrada-${e.id}`}
+                      value={v}
+                      placeholder={EJEMPLOS[e.id]}
+                      required={e.requerido}
+                      aria-invalid={!!err}
+                      aria-describedby={err ? `error-${e.id}` : undefined}
+                      maxLength={rfc ? 13 : undefined}
+                      autoComplete="off"
+                      spellCheck={false}
+                      onChange={(ev) =>
+                        setValores((prev) => ({
+                          ...prev,
+                          [e.id]: rfc ? ev.target.value.toUpperCase().replace(/\s/g, "") : ev.target.value,
+                        }))
+                      }
+                      className={`mt-2 h-11 w-full rounded-lg border px-3 text-base sm:text-sm ${
+                        rfc ? "font-mono" : ""
+                      } ${err ? "border-error" : "border-control"}`}
+                    />
+                    {err && (
+                      <p id={`error-${e.id}`} role="alert" className="mt-1 text-sm text-error">
+                        {err}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-4">
+              <ZonaArchivos archivos={archivos} onCambio={setArchivos} error={errorArchivos} />
+            </div>
+            {error?.origen === "formulario" && (
+              <p role="alert" className={`mt-4 ${AVISO}`}>
+                <IconoAlerta className="mt-0.5 size-4 shrink-0" />
+                {error.texto}
               </p>
             )}
-
             <button
               type="submit"
-              className="mt-6 w-full rounded-lg bg-acento px-5 py-3 font-medium text-white shadow-sm transition hover:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-acento/40"
+              className="presionable mt-4 h-11 w-full rounded-lg bg-acento px-4 font-medium text-sobre-acento hover:bg-acento-fuerte"
             >
-              Generar dictamen
+              Generar documento
             </button>
           </form>
 
-          <section className="mt-12">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-              Expedientes de demostración
-            </h2>
-            <div className="mt-3 grid gap-4 sm:grid-cols-3">
-              {DEMOS.map((d) => (
-                <button
-                  key={d.slug}
-                  type="button"
-                  onClick={() => enviar(d)}
-                  className="group rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
-                >
-                  <span className={`block h-1.5 w-10 rounded-full ${d.tono}`} />
-                  <span className="mt-3 block font-semibold text-slate-900">{d.titulo}</span>
-                  <span className="mt-1 block text-sm text-slate-600">{d.desc}</span>
-                  <span className="mt-3 block text-sm font-medium text-acento group-hover:underline">
-                    Probar este expediente →
-                  </span>
-                </button>
-              ))}
-            </div>
-          </section>
-        </>
+          {plantilla.demos.length > 0 && (
+            <section aria-labelledby="titulo-demos" className="min-w-0">
+              <h2 id="titulo-demos" className="text-base font-semibold">
+                Probar con datos ficticios
+              </h2>
+              {error?.origen === "demo" && (
+                <p role="alert" className={`mt-3 ${AVISO}`}>
+                  <IconoAlerta className="mt-0.5 size-4 shrink-0" />
+                  {error.texto}
+                </p>
+              )}
+              <ul className="mt-2 divide-y divide-borde">
+                {plantilla.demos.map((d) => (
+                  <li key={d.slug} className="py-1">
+                    <button
+                      type="button"
+                      onClick={() => enviar(d)}
+                      className="presionable block w-full rounded-lg p-3 text-left hover:bg-acento-suave"
+                    >
+                      <span className="block font-medium text-acento">Abrir: {d.nombre}</span>
+                      {Object.entries(d.entradas).map(([k, v]) => (
+                        <span
+                          key={k}
+                          className={`block break-words text-sm text-texto-2 ${esRfc(k) ? "font-mono" : ""}`}
+                        >
+                          {v}
+                        </span>
+                      ))}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
       )}
     </main>
   );

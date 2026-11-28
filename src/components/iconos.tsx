@@ -66,3 +66,8 @@ export const IconoDescarga = ({ className }: P) => (
     <path d="M5 20h14" />
   </svg>
 );
+export const IconoGiro = ({ className }: P) => (
+  <svg {...base} className={`animate-spin ${className ?? ""}`}>
+    <path d="M12 3a9 9 0 1 0 9 9" />
+  </svg>
+);

@@ -79,7 +79,7 @@ Abrir http://localhost:3000.
 ```bash
 ANTHROPIC_API_KEY=...   # proveedor por defecto, modelo claude-opus-5-5
 # o bien
-OPENAI_API_KEY=...      # modelo por defecto gpt-6.2-sol
+OPENAI_API_KEY=...      # otro proveedor compatible, modelo por defecto gpt-6.2-sol
 ```
 
 Opcionales: `PROVEEDOR_MODELO` (`anthropic` u `openai`; si se omite, se elige por la clave presente) y `MODELO` (cambia el modelo del proveedor). Con una clave definida, los PDF que subas usan extracción real.
@@ -118,7 +118,7 @@ Agrega también un expediente de ejemplo con su `esperado.json` en `expedientes-
 
 ## Stack
 
-Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, [unpdf](https://github.com/unjs/unpdf) para el texto por página, [docx](https://docx.js.org) para el Word, Zod para validar la extracción. Modelo vía Claude (Anthropic) u OpenAI. Desplegado en Vercel.
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, [unpdf](https://github.com/unjs/unpdf) para el texto por página, [docx](https://docx.js.org) para el Word, Zod para validar la extracción. Modelo vía Claude (Anthropic) u otro proveedor compatible. Desplegado en Vercel.
 
 ## Arquitectura en breve
 

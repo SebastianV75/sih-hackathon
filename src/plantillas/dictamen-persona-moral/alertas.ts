@@ -66,7 +66,10 @@ export function generarAlertas(
   const vigente = denominacionVigente(e);
   if (razonSocialCapturada) {
     const cap = n(razonSocialCapturada);
-    const candidatas = [g.denominacion.valor, vigente].filter(Boolean).map(n);
+    // También vale la denominación inscrita en SIGER: la discrepancia con la vigente ya se alerta aparte.
+    const candidatas = [g.denominacion.valor, vigente, fuentes?.siger.denominacion]
+      .filter(Boolean)
+      .map((x) => n(x));
     if (candidatas.length && !candidatas.includes(cap)) {
       out.push({
         nivel: "alta",

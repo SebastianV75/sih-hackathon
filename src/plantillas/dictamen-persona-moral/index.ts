@@ -28,6 +28,10 @@ export const dictamenPersonaMoral: Plantilla<Extr, FuentesExternas> = {
   consultarFuentes,
   generarAlertas,
   generarDocx,
+  nombreArchivo: (r) => {
+    const rfc = (r.entradas.rfc || "").replace(/[^A-Za-z0-9]/g, "");
+    return `dictamen-${rfc || "legal"}.docx`;
+  },
   demos: [
     {
       slug: "empresa-limpia",
