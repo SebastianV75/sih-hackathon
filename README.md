@@ -2,126 +2,142 @@
 
 **Palabra por palabra: cada dato con su fuente.**
 
-Motor que convierte cualquier expediente de documentos en un formato lleno y listo para firmar, con la fuente de cada dato verificada.
+[![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
+![Next.js](https://img.shields.io/badge/Next.js-16-black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6)
+![Modo demo sin claves](https://img.shields.io/badge/modo%20demo-sin%20claves-2ea44f)
 
-Verbatim es un motor de Super Intelligence (SI) pensado para despachos, bancos, notarías y áreas de cumplimiento. Cada dato sale con el documento, la página y la cita textual exacta de donde se tomó, y el código comprueba que esa cita exista. Proyecto del hackatón SIH, track "SI for Paperwork", patrocinado por Equity Link.
+Verbatim llena cualquier formato a partir de un expediente de documentos (PDF, incluso escaneados) y deja cada dato con su fuente: documento, página y la cita textual exacta. El código comprueba que esa cita exista en el PDF. Si no existe, el dato no se da por bueno.
+
+**[Probar la demo en vivo](https://sih-hackathon-iota.vercel.app)**: cinco expedientes de ejemplo, sin registro ni claves. Genera el Word y la vista de revisión.
 
 ## El problema
 
-En despachos, bancos, notarías y áreas de cumplimiento, alguien tiene que leer documentos a mano para llenar un formato: actas, contratos, poderes, identificaciones. Es lento, se repite con cada cliente y es fácil pasar algo por alto. Las herramientas que lo automatizan no muestran de dónde sale cada dato, así que nadie confía en ellas para un documento que se firma. Equity Link, por ejemplo, arma a mano el Dictamen Legal de Persona Moral de cada empresa cliente.
+En despachos, bancos, notarías y áreas de cumplimiento, una persona lee actas, poderes, contratos e identificaciones para llenar un formato: un dictamen, una ficha de cliente, una verificación. Es lento, se repite con cada cliente y es fácil pasar algo por alto.
+
+Las herramientas que automatizan esto entregan el dato sin mostrar de dónde sale. Nadie firma un documento que no puede auditar, así que el trabajo se rehace a mano.
 
 ## La solución
 
-Verbatim funciona con plantillas. Cada una define qué datos buscar, qué fuentes consultar, qué alertas levantar y cómo se ve el documento final. El usuario sube el expediente y Verbatim lee cada documento, incluso los escaneados, y extrae cada dato con su documento, su página y la frase exacta de donde salió. El sistema comprueba por código que esa frase exista en el PDF; si no aparece, el dato queda como "No encontrado". Después cruza la información con fuentes externas y genera alertas. Un experto revisa, corrige y decide, y descarga un Word editable con las fuentes como notas al pie.
+Verbatim extrae los datos del expediente y los entrega con su respaldo, listos para que un experto revise, corrija y firme.
 
-La primera plantilla es el Dictamen Legal de Persona Moral para Equity Link, y agregar un formato nuevo es agregar una plantilla, no reescribir el sistema. Ya existe una segunda plantilla, la verificación de domicilio.
-
-Flujo de una consulta:
-
-1. El usuario sube el expediente (PDF) y captura las entradas de la plantilla (por ejemplo razón social y RFC).
-2. El modelo extrae los datos del formato. Por cada dato devuelve **valor, documento, página y cita literal**.
-3. **El código, no el modelo, verifica cada cita**: comprueba que el texto citado exista en esa página de ese PDF. Si no existe, el dato queda marcado. Las páginas sin capa de texto (escaneadas) se marcan para verificación visual.
-4. El motor cruza el resultado con fuentes externas **simuladas** y levanta **alertas deterministas** (reglas en código, sin modelo).
-5. El revisor corrige campo por campo, decide el estatus (procedente, procedente con observaciones, no procedente) y descarga un **Word editable** con cada dato referenciado a su fuente en notas al pie.
-
-## Qué se ve en la demo
-
-Se elige un expediente de demostración y se obtiene, sin ninguna clave:
-
-- Cada dato con su estado de verificación (`verificado`, `verificacion_visual`, `no_encontrado`, `cita_no_coincide`).
-- Las alertas por prioridad, cada una con su fuente.
-- Las fuentes externas simuladas consultadas.
-- El Word descargable.
-
-Las alertas y conteos de cada demo y las salidas completas están en [docs/ejemplos/](docs/ejemplos/).
-
-## Cómo funciona (resumen)
+1. **Subir.** Se carga el expediente en PDF y se capturan las entradas de la plantilla (por ejemplo, razón social y RFC).
+2. **Extraer y verificar.** El modelo devuelve, por cada dato, valor, documento, página y cita literal. El código, no el modelo, comprueba que esa cita esté en esa página. Si no está, el dato queda marcado. Las páginas escaneadas sin texto se marcan para verificación visual.
+3. **Revisar y exportar.** El motor cruza los datos con fuentes externas y levanta alertas con reglas deterministas. El revisor corrige campo por campo, decide el estatus y descarga un Word editable con cada dato referenciado en notas al pie.
 
 ```
 PDF → texto por página → extracción (valor + documento + página + cita)
-    → verificación de citas → fuentes externas simuladas → alertas
+    → verificación de citas → fuentes externas → alertas
     → revisión humana → Word editable
 ```
 
-El motor (`src/motor/`) no conoce ningún formato concreto. Cada formato es una **plantilla** (`src/plantillas/<id>/`) que aporta esquema de datos, instrucciones de extracción, fuentes, reglas de alertas y generador del Word. Detalle en [docs/arquitectura.md](docs/arquitectura.md).
+## Qué lo hace distinto
+
+- **Fuente verificada por dato.** Cada valor lleva documento, página y cita textual, y la cita se comprueba por código contra el PDF. Los estados son `verificado`, `verificacion_visual`, `no_encontrado` y `cita_no_coincide`. Verbatim significa palabra por palabra: no se confía solo en lo que dice el modelo.
+- **Alertas.** Reglas en código, sin modelo, que señalan datos faltantes, inconsistencias entre documentos, coincidencias en listas y vigencias, con prioridad y fuente.
+- **Revisión humana.** El experto corrige cada campo y decide si el caso es procedente, procedente con observaciones o no procedente. El sistema propone; la persona firma.
+- **Plantillas reutilizables.** El motor no conoce ningún formato concreto. Cada formato es una plantilla con su esquema de datos, instrucciones de extracción, fuentes, reglas de alertas y generador del Word.
+- **Salida en Word.** Documento editable con las fuentes como notas al pie.
+- **Se puede probar sin gastar nada.** El modo demo ejecuta de verdad la verificación, las alertas y el Word sobre expedientes ficticios, sin llamar a ningún modelo.
+
+## Plantillas incluidas
+
+| Id | Formato | Entradas | Expedientes de ejemplo |
+|---|---|---|---|
+| `dictamen-persona-moral` | Dictamen Legal de Persona Moral | `razonSocial`, `rfc` | `empresa-limpia`, `empresa-con-problemas`, `empresa-en-lista` |
+| `verificacion-domicilio` | Ficha de verificación de domicilio | `nombre`, `domicilioDeclarado` | `domicilio-correcto`, `domicilio-con-observaciones` |
+
+El dictamen es el caso del track "SI for Paperwork" de Equity Link: con razón social, RFC y el expediente, genera el dictamen en Word con fuente y fecha por dato, alertas y espacio para la revisión del abogado. La plantilla de domicilio se agregó sin modificar nada en `src/motor/`.
+
+## Casos de uso
+
+El mismo motor sirve para cualquier trámite que consista en leer documentos y llenar un formato con respaldo:
+
+- Dictámenes y due diligence legal.
+- Alta de clientes y verificación KYC en bancos y fintech.
+- Revisiones de notarías y áreas de cumplimiento.
+- Verificación de domicilio, identidad o facultades de un apoderado.
+- Cualquier ficha, checklist o reporte que hoy se llena a mano desde un expediente.
 
 ## Inicio rápido
 
+Requiere Node.js 20 o superior.
+
 ```bash
+git clone https://github.com/SebastianV75/sih-hackathon.git
+cd sih-hackathon
 npm ci
 npm run dev
 ```
 
 Abrir http://localhost:3000.
 
-**Modo demo (sin clave).** Si no hay ninguna clave de modelo configurada, la aplicación trabaja en modo demo: usa los expedientes ficticios de `expedientes-demo/` con su extracción de referencia (`esperado.json`) y ejecuta de verdad la verificación de citas contra los PDF, las fuentes simuladas, las alertas y la generación del Word. No hace llamadas a ningún servicio de pago.
+**Modo demo (sin clave).** Si no hay ninguna clave de modelo, la aplicación usa los expedientes ficticios de `expedientes-demo/` con su extracción de referencia (`esperado.json`). Verificación de citas, fuentes simuladas, alertas y Word se ejecutan de verdad. No hace llamadas a servicios de pago.
 
-**Modo real.** Define una clave en `.env.local` (ver `.env.example`):
+**Modo real.** Copia `.env.example` a `.env.local` y define una clave:
 
 ```bash
-ANTHROPIC_API_KEY=...   # modelo por defecto: claude-opus-5-5
+ANTHROPIC_API_KEY=...   # proveedor por defecto, modelo claude-opus-5-5
 # o bien
-OPENAI_API_KEY=...      # modelo por defecto: gpt-6.2-sol
+OPENAI_API_KEY=...      # otro proveedor compatible, modelo por defecto gpt-6.2-sol
 ```
 
-Variables opcionales:
+Opcionales: `PROVEEDOR_MODELO` (`anthropic` u `openai`; si se omite, se elige por la clave presente) y `MODELO` (cambia el modelo del proveedor). Con una clave definida, los PDF que subas usan extracción real.
 
-- `PROVEEDOR_MODELO`: `anthropic` u `openai`. Si se omite, se elige por la llave presente (primero `ANTHROPIC_API_KEY`).
-- `MODELO`: cambia el modelo del proveedor elegido.
-
-Con una clave definida, subir PDF propios usa extracción real. Con `demo=<slug>` se usa siempre el expediente de demostración.
+Otros comandos:
 
 ```bash
-npm run build   # compilación de producción
+npm run build                                    # compilación de producción
 npm run lint
 npx tsx scripts/probar-extraccion.ts [slug...]   # extracción real contra los demos del dictamen (requiere clave)
 ```
 
-### Resultados de la extracción real
+### Resultados medidos con extracción real
 
-Medido con `scripts/probar-extraccion.ts` sobre los 3 expedientes de demostración del dictamen, con `claude-opus-5-5`:
+Con `scripts/probar-extraccion.ts` sobre los tres expedientes del dictamen, con `claude-opus-5-5`:
 
 | Expediente | Citas verificadas |
 |---|---|
-| empresa-limpia | 32/32 |
-| empresa-con-problemas | 27/32 y 5 pendientes de verificación visual (poder escaneado, solo imagen) |
-| empresa-en-lista | 36/36 |
+| `empresa-limpia` | 32/32 |
+| `empresa-con-problemas` | 27/32, y 5 pendientes de verificación visual (poder escaneado, solo imagen) |
+| `empresa-en-lista` | 36/36 |
 
-Costo aproximado: entre US$0.16 y US$0.18 por expediente. Las citas que no son visuales se verificaron todas.
+Costo aproximado: entre US$0.16 y US$0.18 por expediente.
 
-## Plantillas
+## Agregar una plantilla
 
-| Id | Formato | Entradas | Demos |
-|---|---|---|---|
-| `dictamen-persona-moral` | Dictamen Legal de Persona Moral | `razonSocial`, `rfc` | `empresa-limpia`, `empresa-con-problemas`, `empresa-en-lista` |
-| `verificacion-domicilio` | Ficha de verificación de domicilio | `nombre`, `domicilioDeclarado` | `domicilio-correcto`, `domicilio-con-observaciones` |
+Un formato nuevo es una carpeta en `src/plantillas/<id>/`, sin tocar el motor:
 
-`verificacion-domicilio` se agregó sin modificar nada en `src/motor/`, lo que muestra que el motor es genérico. Pasos para agregar otra: [docs/arquitectura.md](docs/arquitectura.md#cómo-agregar-una-plantilla).
+1. `esquema.ts`: esquema Zod de los datos; cada hoja es un `Dato` (valor, documento, página, cita).
+2. `instrucciones.ts`: guía, campo por campo, para la extracción.
+3. `fuentes.ts` y `alertas.ts`: consulta de fuentes externas y reglas de alertas.
+4. `docx.ts`: generador del Word.
+5. `index.ts`: implementa el contrato `Plantilla` y se registra en `src/plantillas/index.ts`.
 
-## Mapa del repositorio
+Agrega también un expediente de ejemplo con su `esperado.json` en `expedientes-demo/`. El contrato completo y el paso a paso están en [docs/arquitectura.md](docs/arquitectura.md#cómo-agregar-una-plantilla).
 
-- `src/motor/`: motor genérico. `tipos.ts` (contrato `Plantilla`, `Dato`, estados de verificación), `documentos.ts` (texto por página), `verificacion.ts` (verificación de citas y alertas de respaldo), `extraccion.ts` (prompt, esquema y llamada al modelo), `proveedores/` (Anthropic y OpenAI), `proceso.ts` (orquestación), `docx.ts` (utilidades de Word con notas al pie).
-- `src/plantillas/`: registro (`index.ts`) y cada plantilla (`dictamen-persona-moral/`, `verificacion-domicilio/`).
-- `src/app/api/`: `consulta`, `dictamen`, `documento`, `plantillas`.
-- `src/app/`, `src/components/`, `src/lib/`: interfaz.
-- `expedientes-demo/`: 5 expedientes ficticios en PDF, cada uno con `esperado.json` (respuestas de referencia y fixture del modo demo).
-- `data/`: respuestas simuladas de las fuentes externas (`fuentes-ficticias.json`, `fuentes-domicilio-ficticias.json`).
-- `scripts/`: generadores de los PDF ficticios (`generar-expedientes.py`, `generar-domicilio.py`) y `probar-extraccion.ts`.
-- `docs/`: [arquitectura](docs/arquitectura.md) y [ejemplos de salida](docs/ejemplos/).
+## Stack
 
-## Documentación
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, [unpdf](https://github.com/unjs/unpdf) para el texto por página, [docx](https://docx.js.org) para el Word, Zod para validar la extracción. Modelo vía Claude (Anthropic) u otro proveedor compatible. Desplegado en Vercel.
 
-- [docs/arquitectura.md](docs/arquitectura.md): flujo, contrato de plantilla, verificación, modos, proveedores, API y cómo agregar una plantilla.
-- [docs/ejemplos/](docs/ejemplos/): salidas reales del modo demo (JSON y un Word).
+## Arquitectura en breve
+
+- `src/motor/`: motor genérico (contrato `Plantilla`, texto por página, extracción, verificación de citas, proveedores de modelo, orquestación y utilidades de Word).
+- `src/plantillas/`: registro y una carpeta por formato.
+- `src/app/`, `src/components/`: interfaz y rutas de API (`consulta`, `dictamen`, `documento`, `plantillas`).
+- `expedientes-demo/` y `data/`: expedientes ficticios en PDF y respuestas simuladas de fuentes externas.
+- `scripts/`: generadores de los PDF de ejemplo y la prueba de extracción real.
+
+Más detalle: [docs/arquitectura.md](docs/arquitectura.md) y salidas de ejemplo reales en [docs/ejemplos/](docs/ejemplos/).
 
 ## Datos ficticios
 
-Todos los datos, personas, empresas, RFC, notarías y documentos son **ficticios**; cada página de los PDF de demostración lo indica. Conforme a las reglas del track, las fuentes externas (registro público, listas, juicios, INE, mapas) están **simuladas**: no se consulta ningún servicio real.
+Todos los datos, personas, empresas, RFC, notarías y documentos de los expedientes de ejemplo son ficticios, y cada página de los PDF lo indica. Las fuentes externas (registro público, listas, juicios, INE, mapas) están simuladas: no se consulta ningún servicio real.
 
-## Estado actual
+## Contribuir
 
-- Motor genérico, dos plantillas, rutas de API, verificación de citas, alertas y Word: en `main`.
-- Extracción real con Anthropic (por defecto) u OpenAI: en `main`.
-- Interfaz de consulta y revisión guiada por plantillas: en `main` (PR #3). El nombre del abogado llega a la firma del Word y cada plantilla descarga con su propio nombre de archivo.
-- Limitación conocida de la interfaz: las correcciones no se guardan; se pierden al recargar la página.
-- Las fuentes externas son simuladas por diseño.
+Los aportes son bienvenidos: abre un issue para proponer una plantilla o un cambio, o un pull request desde una rama nueva. Antes de enviarlo, corre `npm run lint` y `npm run build`.
+
+## Licencia
+
+[MIT](LICENSE).
