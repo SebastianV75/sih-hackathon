@@ -139,7 +139,7 @@ export async function empaquetarDocx(opciones: {
   footnotes: Footnotes;
 }): Promise<Buffer> {
   const doc = new Document({
-    creator: "Socius",
+    creator: "Verbatim",
     title: opciones.titulo,
     styles: { default: { document: { run: { font: FUENTE, size: 21 } } } },
     footnotes: opciones.footnotes,
