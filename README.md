@@ -1,14 +1,22 @@
-# Socius
+# Verbatim
 
-**Sin inventar nada: cada dato con su fuente.**
+**Palabra por palabra: cada dato con su fuente.**
 
-Socius es un motor de Super Intelligence (SI) que llena formatos a partir de documentos y registra la fuente de cada dato: documento, página y cita literal. Proyecto del hackatón SIH, track "SI for Paperwork", patrocinado por Equity Link.
+Motor que convierte cualquier expediente de documentos en un formato lleno y listo para firmar, con la fuente de cada dato verificada.
+
+Verbatim es un motor de Super Intelligence (SI) pensado para despachos, bancos, notarías y áreas de cumplimiento. Cada dato sale con el documento, la página y la cita textual exacta de donde se tomó, y el código comprueba que esa cita exista. Proyecto del hackatón SIH, track "SI for Paperwork", patrocinado por Equity Link.
 
 ## El problema
 
-Preparar un dictamen legal de persona moral implica leer el expediente completo de una empresa (acta constitutiva, reformas de estatutos, poderes), copiar datos a un formato, contrastarlos con fuentes externas (registro público, listas de riesgo, juicios, identificaciones, domicilio) y dejar constancia de dónde salió cada dato. Es lento y repetitivo, y el abogado debe poder justificar cada afirmación. Un modelo que "llena el formato" sin respaldo no sirve: un dato inventado es peor que un dato faltante.
+En despachos, bancos, notarías y áreas de cumplimiento, alguien tiene que leer documentos a mano para llenar un formato: actas, contratos, poderes, identificaciones. Es lento, se repite con cada cliente y es fácil pasar algo por alto. Las herramientas que lo automatizan no muestran de dónde sale cada dato, así que nadie confía en ellas para un documento que se firma. Equity Link, por ejemplo, arma a mano el Dictamen Legal de Persona Moral de cada empresa cliente.
 
 ## La solución
+
+Verbatim funciona con plantillas. Cada una define qué datos buscar, qué fuentes consultar, qué alertas levantar y cómo se ve el documento final. El usuario sube el expediente y Verbatim lee cada documento, incluso los escaneados, y extrae cada dato con su documento, su página y la frase exacta de donde salió. El sistema comprueba por código que esa frase exista en el PDF; si no aparece, el dato queda como "No encontrado". Después cruza la información con fuentes externas y genera alertas. Un experto revisa, corrige y decide, y descarga un Word editable con las fuentes como notas al pie.
+
+La primera plantilla es el Dictamen Legal de Persona Moral para Equity Link, y agregar un formato nuevo es agregar una plantilla, no reescribir el sistema. Ya existe una segunda plantilla, la verificación de domicilio.
+
+Flujo de una consulta:
 
 1. El usuario sube el expediente (PDF) y captura las entradas de la plantilla (por ejemplo razón social y RFC).
 2. El modelo extrae los datos del formato. Por cada dato devuelve **valor, documento, página y cita literal**.

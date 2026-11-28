@@ -6,7 +6,7 @@ La interfaz que se muestra es la del PR #3 (en revisión). Si no está integrada
 
 ## Mensaje de apertura (20 s)
 
-"Preparar un dictamen legal exige leer todo el expediente y justificar cada dato. Socius llena el formato y, por cada dato, muestra documento, página y cita literal. Un código, no el modelo, comprueba que esa cita exista en el PDF. Sin inventar nada: cada dato con su fuente."
+"Preparar un dictamen legal exige leer todo el expediente y justificar cada dato. Verbatim llena el formato y, por cada dato, muestra documento, página y cita literal. Un código, no el modelo, comprueba que esa cita exista en el PDF. Sin inventar nada: cada dato con su fuente."
 
 ## 1. Empresa con problemas (90 s): `empresa-con-problemas`
 

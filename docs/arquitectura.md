@@ -1,6 +1,6 @@
 # Arquitectura
 
-Socius separa un **motor genérico** (`src/motor/`) de las **plantillas** (`src/plantillas/<id>/`). El motor extrae, verifica citas, consulta fuentes, levanta alertas y orquesta; la plantilla dice qué formato se llena.
+Verbatim es un motor que convierte cualquier expediente de documentos en un formato lleno y listo para firmar, con la fuente de cada dato verificada. Funciona con plantillas: la primera es el Dictamen Legal de Persona Moral (caso del demo) y agregar un formato nuevo es agregar una plantilla. Para eso separa un **motor genérico** (`src/motor/`) de las **plantillas** (`src/plantillas/<id>/`). El motor extrae, verifica citas, consulta fuentes, levanta alertas y orquesta; la plantilla dice qué formato se llena.
 
 ## Flujo
 
