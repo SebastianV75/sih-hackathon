@@ -176,12 +176,15 @@ Sirve un PDF de `expedientes-demo/` en línea, para abrir la fuente de un dato. 
 
 ## Interfaz
 
-Integrada en `main` (PR #3). No cambia el motor, las plantillas ni las rutas de API.
+No cambia el motor, las plantillas ni las rutas de API. El estilo es claro: Geist, fondo blanco, barra lateral oscura y la cita resaltada como con marcatexto (amarillo = verificada, azul = cotejar en una página escaneada). Cada documento del expediente tiene un color de bandera. El modo oscuro sigue la preferencia del sistema.
 
-- **Inicio**: selector de plantilla, formulario generado desde `entradas`, arrastrar y soltar PDF, expedientes de demostración y panel de progreso.
-- **Revisión**: contadores de verificación y documentos; tablas por sección con campo, valor editable, fuente (cita al pasar el cursor, clic abre el PDF en la página), estado de verificación y aceptación; alertas por prioridad y fuentes externas simuladas al lado; barra de cierre con estatus, observaciones y descarga del Word.
+- **Inicio**: selector de plantilla, formulario generado desde `entradas`, arrastrar y soltar PDF, expedientes de demostración y panel de progreso. Un ejemplo muestra la página real de un PDF con su cita resaltada.
+- **Revisión**: encabezado con una celda por dato (estado de verificación y aceptación) y su leyenda con conteos, que incluye los datos con valor pero sin cita; tablas por sección con campo, valor editable, fuente, estado y aceptación; barra lateral con secciones y documentos.
+- **Panel del documento** (`src/components/revision/visor-pdf.tsx`): dibuja con pdf.js (vía unpdf) la página citada y resalta la cita localizada en el texto de esa página. Abre a una escala en la que se lee la línea resaltada, con scroll en ambos ejes y centrada en la cita. Tiene zoom con alejar, acercar, ajustar a la página e ir a la cita. En móvil se abre como hoja a pantalla completa.
+- **Alertas y fuentes externas**: pestaña aparte en el panel derecho.
+- **Barra de decisión**: estatus, observaciones, abogado y descarga del Word. A partir de 1280 px es una sola fila fija; en pantallas menores se apila al final de la página.
 
-Todo lo que muestra sale de `/api/plantillas` y de la estructura del resultado, así que una plantilla nueva funciona sin cambiar componentes.
+Todo lo que muestra sale de `/api/plantillas` y de la estructura del resultado, así que una plantilla nueva funciona sin cambiar componentes. El favicon, el ícono y la imagen Open Graph se generan en `src/app/` (`icon.tsx`, `apple-icon.tsx`, `opengraph-image.tsx`) con las fuentes de `src/app/_og/`.
 
 ## Cómo agregar una plantilla
 

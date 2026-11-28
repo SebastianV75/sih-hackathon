@@ -31,6 +31,22 @@ PDF → texto por página → extracción (valor + documento + página + cita)
     → revisión humana → Word editable
 ```
 
+## Cómo se ve
+
+La portada muestra un dato de ejemplo con su cita sobre la página real del PDF:
+
+![Portada de Verbatim: la página del acta con la cita resaltada y, encima, el dato con su fuente](docs/capturas/portada.png)
+
+La revisión lista cada dato con su cita resaltada y un color de bandera por documento. Al elegir una fuente, el panel derecho muestra la página real del PDF, acercada a la cita. El amarillo marca una cita verificada y el azul, una página escaneada que hay que cotejar a simple vista. Arriba, una celda por dato resume el estado de todo el formato; abajo, la barra de decisión reúne estatus, observaciones, abogado y la descarga del Word.
+
+![Revisión de un expediente: tabla de datos con citas, panel con la página del PDF y barra de decisión](docs/capturas/revision.png)
+
+En pantallas pequeñas la tabla ocupa todo el ancho y el documento se abre en una hoja a pantalla completa, con los mismos controles de zoom.
+
+![Vista móvil: revisión y hoja del documento con la cita resaltada](docs/capturas/movil.png)
+
+Las capturas son del expediente de demostración «Empresa con problemas» (datos ficticios).
+
 ## Qué lo hace distinto
 
 - **Fuente verificada por dato.** Cada valor lleva documento, página y cita textual, y la cita se comprueba por código contra el PDF. Los estados son `verificado`, `verificacion_visual`, `no_encontrado` y `cita_no_coincide`. Verbatim significa palabra por palabra: no se confía solo en lo que dice el modelo.
@@ -64,8 +80,8 @@ El mismo motor sirve para cualquier trámite que consista en leer documentos y l
 Requiere Node.js 20 o superior.
 
 ```bash
-git clone https://github.com/SebastianV75/sih-hackathon.git
-cd sih-hackathon
+git clone https://github.com/SebastianV75/verbatim.git
+cd verbatim
 npm ci
 npm run dev
 ```
