@@ -1,6 +1,6 @@
 // Muestra las fuentes externas de cualquier plantilla recorriendo su estructura.
 import type { Textos } from "../etiquetas";
-import { fmtFecha } from "../formato";
+import { fechasLegibles, fmtPorcentaje } from "../formato";
 import { IconoAlerta, IconoCheck } from "../iconos";
 
 const esObjeto = (v: unknown): v is Record<string, unknown> =>
@@ -10,8 +10,8 @@ function Valor({ clave, valor, t }: { clave: string; valor: unknown; t: Textos }
   if (typeof valor === "boolean") {
     const [si, no] = t.booleanos[clave] ?? [`${t.campo(clave)}: sí`, `${t.campo(clave)}: no`];
     return (
-      <span className={`inline-flex items-center gap-1 text-xs font-medium ${valor ? "text-emerald-800" : "text-rose-700"}`}>
-        {valor ? <IconoCheck className="size-3.5" /> : <IconoAlerta className="size-3.5" />}
+      <span className={`inline-flex items-center gap-1 text-xs font-medium ${valor ? "text-exito" : "text-error"}`}>
+        {valor ? <IconoCheck className="size-4" /> : <IconoAlerta className="size-4" />}
         {valor ? si : no}
       </span>
     );
@@ -25,9 +25,8 @@ function Valor({ clave, valor, t }: { clave: string; valor: unknown; t: Textos }
       </ul>
     );
   }
-  if (typeof valor === "number" && clave === "similitud") return <>{Math.round(valor * 100)}%</>;
-  const s = String(valor ?? "—");
-  return <>{/^\d{4}-\d{2}-\d{2}/.test(s) ? fmtFecha(s) : s}</>;
+  if (typeof valor === "number" && clave === "similitud") return <>{fmtPorcentaje(valor)}</>;
+  return <>{fechasLegibles(String(valor ?? "—"))}</>;
 }
 
 function Registro({ datos, t }: { datos: Record<string, unknown>; t: Textos }) {
@@ -43,8 +42,8 @@ function Registro({ datos, t }: { datos: Record<string, unknown>; t: Textos }) {
           </div>
         ) : (
           <div key={k} className="break-words">
-            <dt className="inline text-slate-500">{t.campo(k)}: </dt>
-            <dd className={`tabular-nums text-slate-900 ${Array.isArray(v) ? "block" : "inline"}`}>
+            <dt className="inline text-texto-3">{t.campo(k)}: </dt>
+            <dd className={`tabular-nums text-texto ${Array.isArray(v) ? "block" : "inline"}`}>
               <Valor clave={k} valor={v} t={t} />
             </dd>
           </div>
@@ -60,47 +59,47 @@ export function PanelFuentes({ fuentes, t }: { fuentes: unknown; t: Textos }) {
   const bloques = entradas.filter(([, v]) => !!v && typeof v === "object");
 
   return (
-    <section aria-labelledby="titulo-fuentes" className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <h2 id="titulo-fuentes" className="text-base font-semibold text-slate-900">
-        Fuentes externas <span className="font-normal text-slate-500">(simuladas)</span>
+    <section aria-labelledby="titulo-fuentes" className="rounded-xl border border-borde bg-superficie p-4">
+      <h2 id="titulo-fuentes" className="text-base font-semibold">
+        Fuentes externas <span className="font-normal text-texto-3">(simuladas)</span>
       </h2>
       {entradas.length === 0 ? (
-        <p className="mt-3 text-sm text-slate-600">No hay registros de fuentes externas para esta consulta.</p>
+        <p className="mt-2 text-sm text-texto-2">
+          No hay registros para esta consulta. Verifica el dato directamente en la fuente.
+        </p>
       ) : (
-        <>
-          <div className="mt-2 divide-y divide-slate-100">
-            {bloques.map(([clave, v]) => {
-              const riesgo = t.riesgo.includes(clave);
-              return (
-                <div key={clave} className="py-3">
-                  <h3 className="mb-1 text-xs font-semibold text-slate-700">{t.campo(clave)}</h3>
-                  {Array.isArray(v) ? (
-                    v.length === 0 ? (
-                      <p className="flex items-center gap-1 text-xs font-medium text-emerald-800">
-                        <IconoCheck className="size-3.5" /> {t.vacios[clave] ?? "Sin registros"}
-                      </p>
-                    ) : (
-                      <ul className="space-y-2">
-                        {v.map((x, i) => (
-                          <li key={i} className={riesgo ? "rounded-md bg-rose-50 p-2 ring-1 ring-inset ring-rose-200" : ""}>
-                            {esObjeto(x) ? <Registro datos={x} t={t} /> : <span className="text-xs">{String(x)}</span>}
-                          </li>
-                        ))}
-                      </ul>
-                    )
+        <div className="mt-3 space-y-4">
+          {bloques.map(([clave, v]) => {
+            const riesgo = t.riesgo.includes(clave);
+            return (
+              <div key={clave}>
+                <h3 className="mb-1 text-sm font-semibold">{t.campo(clave)}</h3>
+                {Array.isArray(v) ? (
+                  v.length === 0 ? (
+                    <p className="flex items-center gap-2 text-xs font-medium text-exito">
+                      <IconoCheck className="size-4" /> {t.vacios[clave] ?? "Sin registros"}
+                    </p>
                   ) : (
-                    <Registro datos={v as Record<string, unknown>} t={t} />
-                  )}
-                </div>
-              );
-            })}
-          </div>
-          {simples.length > 0 && (
-            <div className="border-t border-slate-200 pt-3">
-              <Registro datos={Object.fromEntries(simples)} t={t} />
-            </div>
-          )}
-        </>
+                    <ul className="space-y-2">
+                      {v.map((x, i) => (
+                        <li key={i} className="flex gap-2">
+                          {riesgo && <IconoAlerta className="mt-0.5 size-4 shrink-0 text-error" />}
+                          <div className="min-w-0">
+                            {riesgo && <span className="sr-only">Hallazgo: </span>}
+                            {esObjeto(x) ? <Registro datos={x} t={t} /> : <span className="text-xs">{String(x)}</span>}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )
+                ) : (
+                  <Registro datos={v as Record<string, unknown>} t={t} />
+                )}
+              </div>
+            );
+          })}
+          {simples.length > 0 && <Registro datos={Object.fromEntries(simples)} t={t} />}
+        </div>
       )}
     </section>
   );

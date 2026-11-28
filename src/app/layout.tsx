@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Socius", template: "%s · Socius" },
+  title: { default: "Socius", template: "%s | Socius" },
   description: "Del expediente al documento, con la fuente de cada dato",
 };
 

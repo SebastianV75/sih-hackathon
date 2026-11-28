@@ -70,16 +70,34 @@ function recorrer(
 
 export function construirSecciones(extraccion: unknown, t: Textos): Seccion[] {
   if (!esObjeto(extraccion)) return [];
-  return Object.entries(extraccion).map(([clave, valor]) => {
+  const entradas = Object.entries(extraccion);
+  // Varios datos sueltos en la raíz se reúnen en una sola sección.
+  const sueltos = entradas.filter(([, v]) => esDato(v));
+  const agrupar = sueltos.length > 1;
+  const secciones: Seccion[] = [];
+  let general: Seccion | null = null;
+
+  for (const [clave, valor] of entradas) {
+    if (agrupar && esDato(valor)) {
+      if (!general) {
+        general = { id: "documento", titulo: "Datos del documento", filas: [] };
+        secciones.push(general);
+      }
+      recorrer(valor, clave, clave, t.campo(clave), 0, t, general.filas);
+      continue;
+    }
     const filas: Fila[] = [];
     if (esObjeto(valor) && !esDato(valor)) {
-      for (const [k, v] of Object.entries(valor))
-        recorrer(v, `${clave}.${k}`, k, t.campo(clave), Array.isArray(v) || (esObjeto(v) && !esDato(v)) ? 1 : 0, t, filas);
+      for (const [k, v] of Object.entries(valor)) {
+        const anidado = Array.isArray(v) || (esObjeto(v) && !esDato(v));
+        recorrer(v, `${clave}.${k}`, k, t.campo(clave), anidado ? 1 : 0, t, filas);
+      }
     } else {
       recorrer(valor, clave, clave, t.campo(clave), 0, t, filas);
     }
-    return { id: clave, titulo: t.campo(clave), filas };
-  });
+    secciones.push({ id: clave, titulo: t.campo(clave), filas });
+  }
+  return secciones;
 }
 
 export function contar(secciones: Seccion[]) {

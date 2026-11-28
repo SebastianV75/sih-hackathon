@@ -21,37 +21,39 @@ export function Progreso({ demo, titulo }: { demo: boolean; titulo: string }) {
   const paso = Math.min(PASOS.length - 1, Math.floor(segundos / (demo ? 1 : 12)));
 
   return (
-    <section className="entrada mx-auto mt-10 w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-      <h2 className="text-balance text-xl font-semibold text-slate-900">{titulo}</h2>
-      <p className="mt-1 text-pretty text-sm text-slate-600">
-        {demo
-          ? "Procesando el expediente de demostración."
-          : "Puede tardar de 30 a 90 segundos. No cierres la página."}
+    <section aria-busy="true" className="mx-auto mt-8 w-full max-w-xl rounded-xl border border-borde bg-superficie p-4">
+      <h2 className="text-lg font-semibold">{titulo}</h2>
+      <p className="mt-1 text-sm text-texto-2">
+        Procesando…{" "}
+        {demo ? "Es un expediente de demostración." : "Puede tardar de 30 a 90 segundos. Deja abierta esta página."}
       </p>
       <p className="sr-only" role="status">
         Paso {paso + 1} de {PASOS.length}: {PASOS[paso]}
       </p>
-      <ol className="mt-6 space-y-3">
+      <ol className="mt-4 space-y-2">
         {PASOS.map((p, i) => (
-          <li key={p} aria-current={i === paso ? "step" : undefined} className="flex items-center gap-3">
+          <li key={p} aria-current={i === paso ? "step" : undefined} className="flex items-center gap-3 text-sm">
             <span
-              className={`grid size-7 shrink-0 place-items-center rounded-full ${
-                i < paso
-                  ? "bg-acento text-white"
-                  : i === paso
-                    ? "bg-acento-suave text-acento"
-                    : "border border-slate-300"
+              className={`grid size-6 shrink-0 place-items-center rounded-full ${
+                i < paso ? "bg-acento text-sobre-acento" : i === paso ? "bg-acento-suave text-acento" : "bg-hundido"
               }`}
             >
               {i < paso ? <IconoCheck className="size-4" /> : i === paso ? <IconoGiro className="size-4" /> : null}
             </span>
-            <span className={i === paso ? "font-medium text-slate-900" : i < paso ? "text-slate-700" : "text-slate-500"}>
-              {p}
-            </span>
+            <span className={i === paso ? "font-medium" : i < paso ? "text-texto-2" : "text-texto-3"}>{p}</span>
           </li>
         ))}
       </ol>
-      <p className="mt-6 text-right text-sm tabular-nums text-slate-500">{segundos} s</p>
+      <div aria-hidden className="mt-4 space-y-2">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="grid animate-pulse grid-cols-[1fr_2fr_1fr] gap-3">
+            <span className="h-4 rounded bg-hundido" />
+            <span className="h-4 rounded bg-hundido" />
+            <span className="h-4 rounded bg-hundido" />
+          </div>
+        ))}
+      </div>
+      <p className="mt-2 text-right text-xs tabular-nums text-texto-3">{segundos} s</p>
     </section>
   );
 }

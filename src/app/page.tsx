@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { guardarArchivos } from "@/components/archivos";
-import { IconoCheck, IconoFlecha } from "@/components/iconos";
+import { IconoAlerta } from "@/components/iconos";
 import { Progreso } from "@/components/inicio/progreso";
 import { ZonaArchivos } from "@/components/inicio/zona-archivos";
 import { Marca } from "@/components/marca";
@@ -20,6 +20,14 @@ type InfoPlantilla = {
 const PREFERIDA = "dictamen-persona-moral";
 const RFC_RE = /^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/;
 const esRfc = (id: string) => id.toLowerCase() === "rfc";
+const EJEMPLOS: Record<string, string> = {
+  razonSocial: "Comercializadora Ejemplo, S.A. de C.V.…",
+  rfc: "ABC190315T12…",
+  nombre: "María Pérez Ejemplo…",
+  domicilioDeclarado: "Calle Ejemplo 100, Colonia Centro, C.P. 31000…",
+};
+
+const AVISO = "flex items-start gap-2 rounded-lg bg-error-suave p-3 text-sm text-error";
 
 export default function Inicio() {
   const router = useRouter();
@@ -48,11 +56,11 @@ export default function Inicio() {
 
   function errorDe(e: Entrada): string | null {
     const v = (valores[e.id] ?? "").trim();
-    if (!v) return e.requerido ? `Captura ${esRfc(e.id) ? "el RFC" : e.etiqueta.toLowerCase()}.` : null;
-    if (esRfc(e.id) && !RFC_RE.test(v)) return "RFC con formato inválido (ejemplo: ABC190315T12).";
+    if (!v) return e.requerido ? `Falta el campo «${e.etiqueta}». Escríbelo para continuar.` : null;
+    if (esRfc(e.id) && !RFC_RE.test(v)) return "El RFC no tiene el formato correcto. Usa 12 o 13 caracteres, como ABC190315T12.";
     return null;
   }
-  const errorArchivos = intentado && archivos.length === 0 ? "Agrega al menos un PDF." : null;
+  const errorArchivos = intentado && archivos.length === 0 ? "Falta el expediente. Agrega al menos un PDF." : null;
 
   async function enviar(demo?: Demo) {
     if (!plantilla) return;
@@ -81,7 +89,7 @@ export default function Inicio() {
         guardarArchivos(archivos);
       }
       const res = await fetch("/api/consulta", { method: "POST", body: fd }).catch(() => {
-        throw new Error("No hubo conexión con el servidor. Revisa tu red e intenta de nuevo.");
+        throw new Error("No hubo conexión con el servidor. Revisa tu red y vuelve a intentarlo.");
       });
       const json = await res.json().catch(() => null);
       if (!res.ok || !json) {
@@ -101,186 +109,175 @@ export default function Inicio() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-5 py-10 sm:py-14">
-      <header className="text-center">
+    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:py-12">
+      <header>
         <h1>
           <Marca grande />
         </h1>
-        <p className="mt-3 text-balance text-xl text-slate-700">
-          Del expediente al documento, con la fuente de cada dato
-        </p>
-        <p className="mt-1 text-pretty text-sm text-slate-500">Sin inventar nada: cada dato con su fuente.</p>
+        <p className="mt-3 text-lg text-texto">Del expediente al documento, con la fuente de cada dato</p>
+        <p className="mt-1 text-sm text-texto-2">Sin inventar nada: cada dato con su fuente.</p>
       </header>
 
       {proceso && plantilla ? (
         <Progreso demo={proceso.demo} titulo={`Generando: ${plantilla.nombre}`} />
       ) : errorCarga ? (
-        <div role="alert" className="mx-auto mt-10 max-w-md text-center">
-          <p className="text-slate-700">No se pudieron cargar las plantillas.</p>
+        <div role="alert" className="mt-8 max-w-md">
+          <p className={AVISO}>
+            <IconoAlerta className="mt-0.5 size-4 shrink-0" />
+            No se pudieron cargar las plantillas porque el servidor no respondió. Revisa tu conexión y reintenta.
+          </p>
           <button
             type="button"
             onClick={() => {
               setErrorCarga(false);
               setRecarga((n) => n + 1);
             }}
-            className="presionable mt-3 rounded-lg bg-acento px-4 py-2 font-medium text-white hover:bg-acento-fuerte"
+            className="presionable mt-3 h-10 rounded-lg bg-acento px-4 font-medium text-sobre-acento hover:bg-acento-fuerte"
           >
             Reintentar
           </button>
         </div>
       ) : !plantilla ? (
-        <div className="mt-10 space-y-4" aria-busy="true" aria-label="Cargando plantillas">
-          <div className="h-24 animate-pulse rounded-xl bg-slate-200" />
-          <div className="h-80 animate-pulse rounded-xl bg-slate-200" />
+        <div className="mt-8 space-y-4" aria-busy="true" aria-label="Cargando plantillas">
+          <div className="h-24 animate-pulse rounded-xl bg-hundido" />
+          <div className="h-80 animate-pulse rounded-xl bg-hundido" />
         </div>
       ) : (
-        <>
-          <fieldset className="mt-10">
-            <legend className="text-sm font-semibold text-slate-900">Formato a llenar</legend>
-            <div className="mt-2 grid gap-3 sm:grid-cols-2">
-              {plantillas!.map((p) => {
-                const activa = p.id === plantilla.id;
-                return (
-                  <label
-                    key={p.id}
-                    className={`presionable flex cursor-pointer gap-3 rounded-xl border bg-white p-4 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-acento ${
-                      activa ? "border-acento ring-1 ring-acento" : "border-slate-200 hover:border-slate-400"
-                    } ${plantillas!.length === 1 ? "sm:col-span-2" : ""}`}
-                  >
-                    <input
-                      type="radio"
-                      name="plantilla"
-                      value={p.id}
-                      checked={activa}
-                      onChange={() => {
-                        setIdElegido(p.id);
-                        setIntentado(false);
-                        setError(null);
-                      }}
-                      className="sr-only"
-                    />
-                    <span
-                      aria-hidden
-                      className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border ${
-                        activa ? "border-acento bg-acento text-white" : "border-slate-300"
+        <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
+          <form
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              enviar();
+            }}
+            className="min-w-0 rounded-xl border border-borde bg-superficie p-4"
+          >
+            <fieldset>
+              <legend className="text-sm font-medium">Formato a llenar</legend>
+              <div className="mt-2 rounded-xl bg-hundido p-1">
+                {plantillas!.map((p) => {
+                  const activa = p.id === plantilla.id;
+                  return (
+                    <label
+                      key={p.id}
+                      className={`flex cursor-pointer items-start gap-3 rounded-lg p-3 has-focus-visible:outline-2 has-focus-visible:outline-acento ${
+                        activa ? "bg-superficie" : "hover:bg-acento-suave"
                       }`}
                     >
-                      {activa && <IconoCheck className="size-3" />}
-                    </span>
-                    <span>
-                      <span className="block font-semibold text-slate-900">{p.nombre}</span>
-                      <span className="mt-1 block text-pretty text-sm text-slate-600">{p.descripcion}</span>
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
-
-          <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-            <form
-              noValidate
-              onSubmit={(e) => {
-                e.preventDefault();
-                enviar();
-              }}
-              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
-            >
-              <h2 className="text-lg font-semibold text-slate-900">Tu expediente</h2>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                {plantilla.entradas.map((e) => {
-                  const rfc = esRfc(e.id);
-                  const v = valores[e.id] ?? "";
-                  const err = intentado || (rfc && v.length >= 12) ? errorDe(e) : null;
-                  return (
-                    <div key={e.id}>
-                      <label htmlFor={`entrada-${e.id}`} className="text-sm font-medium text-slate-800">
-                        {e.etiqueta}
-                        {!e.requerido && <span className="font-normal text-slate-500"> (opcional)</span>}
-                      </label>
                       <input
-                        id={`entrada-${e.id}`}
-                        value={v}
-                        required={e.requerido}
-                        aria-invalid={!!err}
-                        aria-describedby={err ? `error-${e.id}` : undefined}
-                        maxLength={rfc ? 13 : undefined}
-                        autoComplete="off"
-                        spellCheck={false}
-                        onChange={(ev) =>
-                          setValores((prev) => ({
-                            ...prev,
-                            [e.id]: rfc ? ev.target.value.toUpperCase().replace(/\s/g, "") : ev.target.value,
-                          }))
-                        }
-                        className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2.5 text-base text-slate-900 sm:text-sm ${
-                          rfc ? "font-mono" : ""
-                        } ${err ? "border-rose-500" : "border-slate-300"}`}
+                        type="radio"
+                        name="plantilla"
+                        value={p.id}
+                        checked={activa}
+                        onChange={() => {
+                          setIdElegido(p.id);
+                          setIntentado(false);
+                          setError(null);
+                        }}
+                        className="mt-1 size-4 shrink-0 accent-acento"
                       />
-                      {err && (
-                        <p id={`error-${e.id}`} role="alert" className="mt-1 text-sm text-rose-700">
-                          {err}
-                        </p>
-                      )}
-                    </div>
+                      <span className="min-w-0">
+                        <span className="block font-medium">{p.nombre}</span>
+                        {activa && <span className="mt-1 block text-sm text-texto-2">{p.descripcion}</span>}
+                      </span>
+                    </label>
                   );
                 })}
               </div>
-              <div className="mt-5">
-                <ZonaArchivos archivos={archivos} onCambio={setArchivos} error={errorArchivos} />
-              </div>
-              {error?.origen === "formulario" && (
-                <p role="alert" className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">
+            </fieldset>
+
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              {plantilla.entradas.map((e) => {
+                const rfc = esRfc(e.id);
+                const v = valores[e.id] ?? "";
+                const err = intentado || (rfc && v.length >= 12) ? errorDe(e) : null;
+                return (
+                  <div key={e.id} className="min-w-0">
+                    <label htmlFor={`entrada-${e.id}`} className="text-sm font-medium">
+                      {e.etiqueta}
+                      {!e.requerido && <span className="font-normal text-texto-3"> (opcional)</span>}
+                    </label>
+                    <input
+                      id={`entrada-${e.id}`}
+                      value={v}
+                      placeholder={EJEMPLOS[e.id]}
+                      required={e.requerido}
+                      aria-invalid={!!err}
+                      aria-describedby={err ? `error-${e.id}` : undefined}
+                      maxLength={rfc ? 13 : undefined}
+                      autoComplete="off"
+                      spellCheck={false}
+                      onChange={(ev) =>
+                        setValores((prev) => ({
+                          ...prev,
+                          [e.id]: rfc ? ev.target.value.toUpperCase().replace(/\s/g, "") : ev.target.value,
+                        }))
+                      }
+                      className={`mt-2 h-11 w-full rounded-lg border px-3 text-base sm:text-sm ${
+                        rfc ? "font-mono" : ""
+                      } ${err ? "border-error" : "border-control"}`}
+                    />
+                    {err && (
+                      <p id={`error-${e.id}`} role="alert" className="mt-1 text-sm text-error">
+                        {err}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-4">
+              <ZonaArchivos archivos={archivos} onCambio={setArchivos} error={errorArchivos} />
+            </div>
+            {error?.origen === "formulario" && (
+              <p role="alert" className={`mt-4 ${AVISO}`}>
+                <IconoAlerta className="mt-0.5 size-4 shrink-0" />
+                {error.texto}
+              </p>
+            )}
+            <button
+              type="submit"
+              className="presionable mt-4 h-11 w-full rounded-lg bg-acento px-4 font-medium text-sobre-acento hover:bg-acento-fuerte"
+            >
+              Generar documento
+            </button>
+          </form>
+
+          {plantilla.demos.length > 0 && (
+            <section aria-labelledby="titulo-demos" className="min-w-0">
+              <h2 id="titulo-demos" className="text-base font-semibold">
+                Probar con datos ficticios
+              </h2>
+              {error?.origen === "demo" && (
+                <p role="alert" className={`mt-3 ${AVISO}`}>
+                  <IconoAlerta className="mt-0.5 size-4 shrink-0" />
                   {error.texto}
                 </p>
               )}
-              <button
-                type="submit"
-                className="presionable mt-5 w-full rounded-lg bg-acento px-5 py-3 font-medium text-white shadow-sm hover:bg-acento-fuerte"
-              >
-                Generar documento
-              </button>
-            </form>
-
-            {plantilla.demos.length > 0 && (
-              <section aria-labelledby="titulo-demos">
-                <h2 id="titulo-demos" className="text-sm font-semibold text-slate-900">
-                  Expedientes de demostración
-                </h2>
-                <p className="mt-0.5 text-sm text-slate-600">Datos ficticios, listos para probar.</p>
-                {error?.origen === "demo" && (
-                  <p role="alert" className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">
-                    {error.texto}
-                  </p>
-                )}
-                <ul className="mt-3 space-y-3">
-                  {plantilla.demos.map((d) => (
-                    <li key={d.slug}>
-                      <button
-                        type="button"
-                        onClick={() => enviar(d)}
-                        className="presionable group flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm hover:border-acento"
-                      >
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-semibold text-slate-900">{d.nombre}</span>
-                          {Object.entries(d.entradas).map(([k, v]) => (
-                            <span
-                              key={k}
-                              className={`block truncate text-sm text-slate-600 ${esRfc(k) ? "font-mono text-xs" : ""}`}
-                            >
-                              {v}
-                            </span>
-                          ))}
+              <ul className="mt-2 divide-y divide-borde">
+                {plantilla.demos.map((d) => (
+                  <li key={d.slug} className="py-1">
+                    <button
+                      type="button"
+                      onClick={() => enviar(d)}
+                      className="presionable block w-full rounded-lg p-3 text-left hover:bg-acento-suave"
+                    >
+                      <span className="block font-medium text-acento">Abrir: {d.nombre}</span>
+                      {Object.entries(d.entradas).map(([k, v]) => (
+                        <span
+                          key={k}
+                          className={`block break-words text-sm text-texto-2 ${esRfc(k) ? "font-mono" : ""}`}
+                        >
+                          {v}
                         </span>
-                        <IconoFlecha className="size-5 shrink-0 text-slate-400 transition-colors group-hover:text-acento" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-          </div>
-        </>
+                      ))}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
       )}
     </main>
   );

@@ -71,7 +71,39 @@ const dictamen: Etiquetas = {
   vacios: { listas: "Sin coincidencias", juicios: "Sin juicios registrados" },
 };
 
-const porPlantilla: Record<string, Etiquetas> = { "dictamen-persona-moral": dictamen };
+const domicilio: Etiquetas = {
+  campos: {
+    titular: "Titular",
+    domicilio: "Domicilio",
+    calleNumero: "Calle y número",
+    colonia: "Colonia",
+    codigoPostal: "Código postal",
+    municipio: "Municipio",
+    estado: "Estado",
+    emisor: "Emisor",
+    tipoComprobante: "Tipo de comprobante",
+    numeroServicio: "Número de servicio",
+    fechaEmision: "Fecha de emisión",
+    periodoFacturado: "Periodo facturado",
+    nombre: "Titular declarado",
+    domicilioDeclarado: "Domicilio declarado",
+    maps: "Domicilio (mapas)",
+    tipoLugar: "Tipo de lugar",
+    fechaConsulta: "Fecha de consulta",
+  },
+  elementos: {},
+  booleanos: {
+    existe: ["El domicilio existe", "El domicilio no existe"],
+    esHabitacionOLocal: ["Es habitación o local", "No es habitación ni local"],
+  },
+  riesgo: [],
+  vacios: {},
+};
+
+const porPlantilla: Record<string, Etiquetas> = {
+  "dictamen-persona-moral": dictamen,
+  "verificacion-domicilio": domicilio,
+};
 const vacio: Etiquetas = { campos: {}, elementos: {}, booleanos: {}, riesgo: [], vacios: {} };
 
 export function humanizar(clave: string): string {

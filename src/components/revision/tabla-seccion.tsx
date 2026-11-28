@@ -5,14 +5,15 @@ import type { DatoVerificado } from "@/motor/tipos";
 import { urlDocumento } from "../archivos";
 import { sinCita, type Fila, type Seccion } from "../extraccion";
 import { IconoAlerta, IconoCheck, IconoInfo, IconoLapiz, IconoOjo, IconoX } from "../iconos";
-import { FuenteChip } from "./fuente-chip";
+import { fechasLegibles } from "../formato";
+import { Fuente } from "./fuente";
 
 export const VERIFICACION = {
-  verificado: { texto: "Verificado", cls: "bg-emerald-50 text-emerald-800 ring-emerald-300", Icono: IconoCheck },
-  verificacion_visual: { texto: "Verificar en escaneo", cls: "bg-amber-50 text-amber-900 ring-amber-300", Icono: IconoOjo },
-  no_encontrado: { texto: "No encontrado", cls: "bg-slate-100 text-slate-700 ring-slate-300", Icono: IconoInfo },
-  cita_no_coincide: { texto: "Cita no coincide", cls: "bg-rose-50 text-rose-800 ring-rose-300", Icono: IconoAlerta },
-  sin_cita: { texto: "Sin cita", cls: "bg-white text-slate-700 ring-slate-300", Icono: IconoInfo },
+  verificado: { texto: "Verificado", cls: "bg-exito-suave text-exito", Icono: IconoCheck },
+  verificacion_visual: { texto: "Verificar en escaneo", cls: "bg-aviso-suave text-aviso", Icono: IconoOjo },
+  no_encontrado: { texto: "No encontrado", cls: "bg-hundido text-texto-2", Icono: IconoInfo },
+  cita_no_coincide: { texto: "Cita no coincide", cls: "bg-error-suave text-error", Icono: IconoAlerta },
+  sin_cita: { texto: "Sin cita", cls: "bg-hundido text-texto-2", Icono: IconoInfo },
 } as const;
 
 type Props = {
@@ -30,27 +31,38 @@ export function TablaSeccion({ seccion, slug, correcciones, aceptados, onCorregi
   const idTitulo = `seccion-${seccion.id}`;
 
   return (
-    <section aria-labelledby={idTitulo} className="rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex items-baseline justify-between gap-3 border-b border-slate-200 px-4 py-3">
-        <h2 id={idTitulo} className="text-base font-semibold text-slate-900">
+    <section aria-labelledby={idTitulo} className="rounded-xl border border-borde bg-superficie">
+      <div className="flex items-baseline justify-between gap-3 px-4 py-3">
+        <h2 id={idTitulo} className="text-lg font-semibold">
           {seccion.titulo}
         </h2>
         {datos.length > 0 && (
-          <span className="shrink-0 text-xs tabular-nums text-slate-500">
+          <span className="shrink-0 text-xs tabular-nums text-texto-3">
             {hechos} de {datos.length} aceptados
           </span>
         )}
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] table-fixed text-sm">
+      {/* En pantallas anchas no hay contenedor con desplazamiento, para que el encabezado quede fijo. */}
+      <div className="overflow-x-auto lg:overflow-visible">
+        <table className="w-full min-w-[920px] table-fixed text-sm lg:min-w-[720px]">
           <caption className="sr-only">{seccion.titulo}</caption>
           <thead>
-            <tr className="border-b border-slate-200 text-left text-xs text-slate-500">
-              <th scope="col" className="w-[17%] px-4 py-2 font-medium">Campo</th>
-              <th scope="col" className="px-3 py-2 font-medium">Valor</th>
-              <th scope="col" className="w-[21%] px-3 py-2 font-medium">Fuente</th>
-              <th scope="col" className="w-44 px-3 py-2 font-medium">Verificación</th>
-              <th scope="col" className="w-28 px-3 py-2 text-center font-medium">Revisión</th>
+            <tr className="text-left text-xs text-texto-3">
+              {[
+                ["Campo", "w-[16%] pl-4"],
+                ["Valor", ""],
+                ["Fuente", "w-[28%]"],
+                ["Verificación", "w-44"],
+                ["Revisión", "w-32 pr-4"],
+              ].map(([titulo, ancho]) => (
+                <th
+                  key={titulo}
+                  scope="col"
+                  className={`sticky top-0 z-10 bg-hundido px-3 py-2 font-medium ${ancho}`}
+                >
+                  {titulo}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -66,15 +78,15 @@ export function TablaSeccion({ seccion, slug, correcciones, aceptados, onCorregi
                   onAceptar={onAceptar}
                 />
               ) : f.tipo === "grupo" ? (
-                <tr key={f.id} className="border-t border-slate-200 bg-slate-50">
-                  <th scope="colgroup" colSpan={5} className="px-4 py-2 text-left text-xs font-semibold text-slate-800">
+                <tr key={f.id}>
+                  <th scope="colgroup" colSpan={5} className="break-words px-4 pb-1 pt-4 text-left text-sm font-semibold">
                     {f.titulo}
-                    {f.detalle && <span className="font-normal text-slate-600"> · {f.detalle}</span>}
+                    {f.detalle && <span className="ml-2 font-normal text-texto-2">{f.detalle}</span>}
                   </th>
                 </tr>
               ) : (
-                <tr key={f.id} className="border-t border-slate-100">
-                  <td colSpan={5} className="px-4 py-4 text-slate-500">{f.texto}</td>
+                <tr key={f.id}>
+                  <td colSpan={5} className="px-4 py-3 text-texto-3">{f.texto}</td>
                 </tr>
               ),
             )}
@@ -118,14 +130,12 @@ function FilaDato({
 
   return (
     <tr
-      className={`border-t border-slate-100 align-top transition-colors duration-150 ${
-        aceptado ? "bg-emerald-50/50" : "hover:bg-slate-50/60"
-      }`}
+      className={`border-t border-borde align-top ${aceptado ? "bg-exito-suave" : ""}`}
     >
-      <th scope="row" className="px-4 py-3 text-left font-normal text-slate-600">
+      <th scope="row" className="break-words py-4 pl-4 pr-3 text-left font-normal text-texto-2">
         {fila.etiqueta}
       </th>
-      <td className="px-3 py-3">
+      <td className="px-3 py-2">
         {editando ? (
           <>
             <textarea
@@ -147,9 +157,9 @@ function FilaDato({
                 }
               }}
               rows={Math.min(8, Math.max(2, Math.ceil(borrador.length / 40)))}
-              className="w-full rounded-md border border-acento bg-white px-2 py-1 text-sm text-slate-900"
+              className="w-full rounded-lg border border-acento px-2 py-1 text-base sm:text-sm"
             />
-            <p className="mt-0.5 text-xs text-slate-500">Enter guarda · Esc cancela</p>
+            <p className="mt-1 text-xs text-texto-3">Enter guarda, Esc cancela</p>
           </>
         ) : (
           <button
@@ -166,67 +176,67 @@ function FilaDato({
               setEditando(true);
             }}
             aria-label={`Editar ${nombre}: ${mostrado || "sin valor"}${sinRespaldo && !editado ? " (sin respaldo)" : ""}`}
-            className="group -mx-1.5 flex w-full items-start gap-2 rounded-md px-1.5 py-0.5 text-left hover:bg-slate-100"
+            className="group -mx-2 flex min-h-10 w-full items-start gap-2 rounded-lg px-2 py-2 text-left hover:bg-hundido"
           >
             <span className="min-w-0 flex-1 break-words">
               {mostrado ? (
                 <span
                   className={`tabular-nums ${
-                    sinRespaldo && !editado ? "text-slate-500 line-through decoration-rose-600" : "font-medium text-slate-900"
+                    sinRespaldo && !editado ? "text-texto-3 line-through decoration-error" : "font-medium"
                   }`}
                 >
-                  {mostrado}
+                  {fechasLegibles(mostrado)}
                 </span>
               ) : (
-                <span className="text-slate-500">—</span>
+                <span className="text-texto-3">—</span>
               )}
               {sinRespaldo && !editado && (
-                <span className="ml-2 text-xs font-semibold text-rose-700">sin respaldo</span>
+                <span className="ml-2 text-xs font-semibold text-error">sin respaldo</span>
               )}
               {editado && (
                 <>
-                  <span className="ml-2 inline-block whitespace-nowrap rounded bg-acento-suave px-1.5 py-0.5 text-xs font-medium text-acento">
+                  <span className="ml-2 inline-block whitespace-nowrap rounded bg-acento-suave px-2 text-xs font-medium text-acento">
                     corregido
                   </span>
-                  {dato.valor && <span className="mt-0.5 block text-xs text-slate-500 line-through">{dato.valor}</span>}
+                  {dato.valor && <span className="mt-1 block text-xs text-texto-3 line-through">{fechasLegibles(dato.valor)}</span>}
                 </>
               )}
             </span>
-            <IconoLapiz className="mt-0.5 size-3.5 shrink-0 text-slate-400 group-hover:text-acento" />
+            <IconoLapiz className="mt-0.5 size-4 shrink-0 text-texto-3 group-hover:text-acento" />
           </button>
         )}
       </td>
-      <td className="px-3 py-3">
+      <td className="px-3 py-2">
         {dato.documento ? (
-          <FuenteChip
+          <Fuente
             documento={dato.documento}
             pagina={dato.pagina}
             cita={dato.cita}
             url={urlDocumento(slug, dato.documento, dato.pagina)}
           />
         ) : (
-          <span className="text-xs text-slate-500">Sin fuente</span>
+          <span className="flex min-h-10 items-center text-xs text-texto-3">Sin fuente</span>
         )}
       </td>
-      <td className="px-3 py-3">
-        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${v.cls}`}>
-          {sinRespaldo ? <IconoX className="size-3" /> : <v.Icono className="size-3" />}
+      <td className="px-3 py-4">
+        <span className={`inline-flex items-center gap-1 rounded-full px-2 text-xs font-medium leading-6 ${v.cls}`}>
+          {sinRespaldo ? <IconoX className="size-4" /> : <v.Icono className="size-4" />}
           {v.texto}
         </span>
       </td>
-      <td className="px-3 py-3 text-center">
+      <td className="py-2 pl-3 pr-4">
         <button
           type="button"
           aria-pressed={aceptado}
           aria-label={`Aceptar ${nombre}`}
           onClick={() => onAceptar(fila.id)}
-          className={`presionable inline-flex w-24 items-center justify-center gap-1 rounded-md border py-1 text-xs font-medium ${
+          className={`presionable inline-flex h-10 w-full items-center justify-center gap-1 rounded-lg border text-xs font-medium ${
             aceptado
-              ? "border-emerald-700 bg-emerald-700 text-white"
-              : "border-slate-300 bg-white text-slate-700 hover:border-slate-500"
+              ? "border-exito bg-exito text-sobre-exito"
+              : "border-control bg-superficie text-texto-2 hover:text-texto"
           }`}
         >
-          {aceptado && <IconoCheck className="size-3" />}
+          {aceptado && <IconoCheck className="size-4" />}
           {aceptado ? "Aceptado" : "Aceptar"}
         </button>
       </td>

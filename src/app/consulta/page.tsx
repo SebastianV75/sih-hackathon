@@ -6,7 +6,7 @@ import { urlDocumento } from "@/components/archivos";
 import { etiquetasDe, humanizar } from "@/components/etiquetas";
 import { construirSecciones, contar } from "@/components/extraccion";
 import { fmtFecha } from "@/components/formato";
-import { IconoArchivo } from "@/components/iconos";
+import { IconoAlerta, IconoArchivo, IconoCheck, IconoInfo, IconoOjo } from "@/components/iconos";
 import { Marca } from "@/components/marca";
 import { BarraCierre } from "@/components/revision/barra-cierre";
 import { PanelAlertas } from "@/components/revision/panel-alertas";
@@ -56,16 +56,24 @@ export default function Consulta() {
 
   if (!resultado) {
     return (
-      <main className="mx-auto max-w-md px-5 py-20 text-center">
+      <main className="mx-auto w-full max-w-3xl px-4 py-12">
         <Marca />
-        <p className="mt-6 text-slate-700">{listo ? "No hay una consulta activa." : "Cargando…"}</p>
-        {listo && (
-          <Link
-            href="/"
-            className="presionable mt-4 inline-block rounded-lg bg-acento px-4 py-2 font-medium text-white hover:bg-acento-fuerte"
-          >
-            Iniciar una consulta
-          </Link>
+        {listo ? (
+          <>
+            <p className="mt-6 text-texto-2">No hay una consulta activa. Sube un PDF para extraer los datos.</p>
+            <Link
+              href="/"
+              className="presionable mt-4 inline-flex h-10 items-center rounded-lg bg-acento px-4 font-medium text-sobre-acento hover:bg-acento-fuerte"
+            >
+              Iniciar una consulta
+            </Link>
+          </>
+        ) : (
+          <div aria-busy="true" aria-label="Cargando la consulta" className="mt-6 space-y-3">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-10 animate-pulse rounded-lg bg-hundido" />
+            ))}
+          </div>
         )}
       </main>
     );
@@ -94,86 +102,76 @@ export default function Consulta() {
   }
 
   const contadores = [
-    { n: conteo.verificado, texto: "verificados", punto: "bg-emerald-600" },
-    { n: conteo.verificacion_visual, texto: "verificar en escaneo", punto: "bg-amber-500" },
-    { n: conteo.no_encontrado, texto: "no encontrados", punto: "bg-slate-400" },
-    { n: conteo.cita_no_coincide, texto: "sin respaldo", punto: "bg-rose-600" },
+    { n: conteo.verificado, texto: "verificados", color: "text-exito", Icono: IconoCheck },
+    { n: conteo.verificacion_visual, texto: "para verificar en escaneo", color: "text-aviso", Icono: IconoOjo },
+    { n: conteo.no_encontrado, texto: "no encontrados", color: "text-texto-3", Icono: IconoInfo },
+    { n: conteo.cita_no_coincide, texto: "sin respaldo", color: "text-error", Icono: IconoAlerta },
   ];
+  const enlaceDoc = "inline-flex min-h-10 items-center gap-2 break-all text-sm text-texto-2";
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-[1440px] px-5 py-4">
+      <header className="border-b border-borde bg-superficie">
+        <div className="mx-auto max-w-[1440px] px-4 py-3">
           <div className="flex items-center justify-between gap-4">
-            <Link href="/" aria-label="Socius: nueva consulta" className="rounded-lg">
+            <Link href="/" aria-label="Socius: iniciar nueva consulta" className="flex min-h-10 items-center rounded-lg">
               <Marca />
             </Link>
             <Link
               href="/"
-              className="presionable rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:border-slate-500"
+              className="presionable inline-flex h-10 items-center rounded-lg border border-control px-3 text-sm font-medium text-texto-2 hover:text-texto"
             >
-              Nueva consulta
+              Iniciar nueva consulta
             </Link>
           </div>
-          <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
-                <span>{info?.nombre ?? humanizar(resultado.plantilla)}</span>
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-300">
-                  {resultado.modo === "demo" ? "Modo demo" : "Modo real"}
-                </span>
-              </div>
-              <h1 className="mt-1 text-balance break-words text-2xl font-semibold text-slate-900">
-                {principal?.[1] ?? "Revisión del expediente"}
-              </h1>
-              <p className="mt-1 flex flex-wrap gap-x-4 text-sm text-slate-600">
-                {resto.map(([k, v]) => (
-                  <span key={k}>
-                    {info?.entradas.find((e) => e.id === k)?.etiqueta ?? textos.campo(k)}{" "}
-                    <span className="font-mono text-slate-900">{v}</span>
-                  </span>
-                ))}
-                <span>Generado {fmtFecha(resultado.generadoEn)}</span>
-              </p>
-            </div>
-            <dl aria-label="Resumen de verificación" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <h1 className="mt-3 break-words text-2xl font-semibold">{principal?.[1] ?? "Revisión del expediente"}</h1>
+          <p className="mt-1 flex flex-wrap gap-x-4 text-sm text-texto-2">
+            <span>{info?.nombre ?? humanizar(resultado.plantilla)}</span>
+            {resto.map(([k, v]) => (
+              <span key={k} className="min-w-0 break-words">
+                {info?.entradas.find((e) => e.id === k)?.etiqueta ?? textos.campo(k)}:{" "}
+                <span className={`text-texto ${k.toLowerCase() === "rfc" ? "font-mono" : ""}`}>{v}</span>
+              </span>
+            ))}
+            <span className="tabular-nums">Generado el {fmtFecha(resultado.generadoEn)}</span>
+            <span>{resultado.modo === "demo" ? "Modo demo" : "Modo real"}</span>
+          </p>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-8 gap-y-1">
+            <ul aria-label="Resumen de verificación" className="flex flex-wrap gap-x-4 text-sm">
               {contadores.map((c) => (
-                <div key={c.texto} className="flex flex-col-reverse rounded-lg border border-slate-200 px-4 py-2">
-                  <dt className="flex items-center gap-1.5 text-xs text-slate-600">
-                    <span aria-hidden className={`size-2 shrink-0 rounded-full ${c.punto}`} />
-                    {c.texto}
-                  </dt>
-                  <dd className="text-2xl font-semibold tabular-nums text-slate-900">{c.n}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <ul aria-label="Documentos del expediente" className="mt-3 flex flex-wrap gap-2">
-            {resultado.documentos.map((d) => {
-              const url = urlDocumento(slug, d);
-              const clase = "inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-700";
-              return (
-                <li key={d}>
-                  {url ? (
-                    <a href={url} target="_blank" rel="noreferrer" className={`${clase} hover:text-acento hover:underline`}>
-                      <IconoArchivo className="size-3.5" />
-                      {d}
-                    </a>
-                  ) : (
-                    <span className={clase}>
-                      <IconoArchivo className="size-3.5" />
-                      {d}
-                    </span>
-                  )}
+                <li key={c.texto} className="flex items-center gap-1">
+                  <c.Icono className={`size-4 ${c.color}`} />
+                  <span className="font-semibold tabular-nums">{c.n}</span>
+                  <span className="text-texto-2">{c.texto}</span>
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+            <ul aria-label="Documentos del expediente" className="flex min-w-0 flex-wrap gap-x-4">
+              {resultado.documentos.map((d) => {
+                const url = urlDocumento(slug, d);
+                return (
+                  <li key={d} className="min-w-0">
+                    {url ? (
+                      <a href={url} target="_blank" rel="noreferrer" className={`${enlaceDoc} hover:text-acento hover:underline`}>
+                        <IconoArchivo className="size-4 shrink-0" />
+                        {d}
+                      </a>
+                    ) : (
+                      <span className={enlaceDoc}>
+                        <IconoArchivo className="size-4 shrink-0" />
+                        {d}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </div>
       </header>
 
-      <div className="mx-auto grid w-full max-w-[1440px] flex-1 items-start gap-5 px-5 py-5 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <main className="min-w-0 space-y-5">
+      <div className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-[minmax(0,1fr)] items-start gap-4 px-4 py-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <main className="min-w-0 space-y-6">
           {secciones.map((s) => (
             <TablaSeccion
               key={s.id}
@@ -186,7 +184,7 @@ export default function Consulta() {
             />
           ))}
         </main>
-        <aside aria-label="Alertas y fuentes externas" className="space-y-5">
+        <aside aria-label="Alertas y fuentes externas" className="min-w-0 space-y-4">
           <PanelAlertas alertas={resultado.alertas ?? []} slug={slug} nombres={nombres} />
           <PanelFuentes fuentes={resultado.fuentes} t={textos} />
         </aside>
