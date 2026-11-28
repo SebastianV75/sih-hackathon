@@ -13,9 +13,32 @@ const mono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const TITULO = "Verbatim: cada dato con su fuente";
+const DESCRIPCION =
+  "Verbatim convierte un expediente de PDFs en un formato listo para firmar. Cada dato lleva su documento, su página y la cita textual, y el sistema comprueba que la cita exista en el PDF.";
+
 export const metadata: Metadata = {
-  title: { default: "Verbatim", template: "%s | Verbatim" },
-  description: "Del expediente al documento listo para firma, con la fuente de cada dato",
+  metadataBase: new URL(
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "https://sih-hackathon-iota.vercel.app",
+  ),
+  title: { default: TITULO, template: "%s | Verbatim" },
+  description: DESCRIPCION,
+  applicationName: "Verbatim",
+  openGraph: {
+    type: "website",
+    locale: "es_MX",
+    siteName: "Verbatim",
+    title: TITULO,
+    description: DESCRIPCION,
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITULO,
+    description: DESCRIPCION,
+  },
 };
 
 export const viewport: Viewport = {
