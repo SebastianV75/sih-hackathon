@@ -1,0 +1,28 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { FuentesExternas } from "./esquema";
+
+/** Consulta fuentes externas (ficticias) por RFC en data/fuentes-ficticias.json. */
+export async function consultarFuentes(
+  rfc: string,
+): Promise<FuentesExternas | null> {
+  const clave = rfc.trim().toUpperCase();
+  if (!clave) return null;
+  try {
+    const raw = await readFile(
+      path.join(process.cwd(), "data", "fuentes-ficticias.json"),
+      "utf8",
+    );
+    const todas = JSON.parse(raw) as Record<string, unknown>;
+    const fila = todas[clave];
+    if (!fila || typeof fila !== "object") return null;
+    const hoy = new Date().toISOString().slice(0, 10);
+    const parsed = FuentesExternas.safeParse({
+      fechaConsulta: hoy,
+      ...(fila as object),
+    });
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
