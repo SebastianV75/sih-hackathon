@@ -35,13 +35,17 @@ export function BarraCierre({
       const res = await fetch("/api/dictamen", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plantilla, resultado, revision: { estatus, observaciones, correcciones } }),
+        body: JSON.stringify({
+          plantilla,
+          resultado,
+          revision: { estatus, observaciones, correcciones, abogado: abogado.trim() || undefined },
+        }),
       }).catch(() => {
-        throw new Error("No hubo conexión con el servidor. Revisa tu red y vuelve a descargar.");
+        throw new Error("No hay conexión con el servidor. Revisa tu red y vuelve a descargar.");
       });
       if (!res.ok) {
         throw new Error(
-          `No se pudo generar el Word (código ${res.status}). Inicia una nueva consulta y vuelve a descargarlo.`,
+          `No se pudo generar el documento (código ${res.status}). Inicia una nueva consulta y vuelve a descargarlo.`,
         );
       }
       const nombre = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") ?? "")?.[1];
@@ -53,25 +57,27 @@ export function BarraCierre({
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
-      setMensaje({ error: false, texto: "Word descargado" });
+      setMensaje({ error: false, texto: nombre ? `Descargado: ${nombre}` : "Documento descargado" });
     } catch (e) {
-      setMensaje({ error: true, texto: e instanceof Error ? e.message : "No se pudo generar el Word. Vuelve a intentarlo." });
+      setMensaje({ error: true, texto: e instanceof Error ? e.message : "No se pudo generar el documento. Vuelve a intentarlo." });
     } finally {
       setDescargando(false);
     }
   }
 
   return (
-    <div className="z-20 border-t border-borde bg-superficie pb-[env(safe-area-inset-bottom)] lg:sticky lg:bottom-0">
-      <div className="mx-auto grid max-w-[1440px] items-start gap-4 px-4 py-3 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
+    <div className="z-20 border-t-[3px] border-double border-linea bg-fondo pb-[env(safe-area-inset-bottom)] lg:sticky lg:bottom-0">
+      <div className="mx-auto grid max-w-[1440px] items-end gap-x-8 gap-y-5 px-4 py-4 sm:px-8 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-start">
         <fieldset className="min-w-0">
-          <legend className="mb-1 text-xs font-medium text-texto-2">Estatus (decisión del abogado)</legend>
+          <legend className="mb-1.5 text-sm font-medium text-texto">Estatus del documento</legend>
           <div className="flex flex-wrap gap-2">
             {Estatus.options.map((e) => (
               <label
                 key={e}
-                className={`presionable flex h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm font-medium has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-acento ${
-                  estatus === e ? "border-acento bg-acento-suave text-acento" : "border-control text-texto-2 hover:text-texto"
+                className={`presionable flex h-10 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-acento ${
+                  estatus === e
+                    ? "border-acento bg-acento-suave font-medium text-acento"
+                    : "border-control bg-superficie text-texto-2 hover:border-texto-2 hover:text-texto"
                 }`}
               >
                 <input
@@ -90,38 +96,39 @@ export function BarraCierre({
             ))}
           </div>
         </fieldset>
-        <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <label className="block text-xs font-medium text-texto-2">
-            Observaciones (se incluyen en el Word)
+        <div className="grid min-w-0 gap-x-6 gap-y-4 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <label className="block text-sm font-medium">
+            Observaciones <span className="font-normal text-texto-3">(se incluyen en el documento)</span>
             <textarea
               value={observaciones}
               onChange={(e) => setObservaciones(e.target.value)}
               rows={2}
-              placeholder="Escribe tus observaciones…"
-              className="mt-1 block w-full resize-none rounded-lg border border-control px-3 py-2 text-base font-normal sm:text-sm"
+              placeholder="Se recomienda actualizar la identificación del representante."
+              className="mt-1.5 block w-full resize-none rounded-md border border-control px-3 py-2 text-base font-normal sm:text-sm"
             />
           </label>
-          <label className="block text-xs font-medium text-texto-2">
-            Abogado que revisa
+          <label className="block text-sm font-medium">
+            Abogado responsable
             <input
               value={abogado}
               onChange={(e) => setAbogado(e.target.value)}
               autoComplete="name"
-              placeholder="Lic. María Ejemplo…"
-              className="mt-1 block h-10 w-full rounded-lg border border-control px-3 text-base font-normal sm:text-sm"
+              maxLength={120}
+              placeholder="Lic. María Ejemplo"
+              className="serif mt-1.5 block h-[3.75rem] w-full rounded-none border-0 border-b border-linea bg-transparent px-1 pt-4 text-xl font-normal italic focus-visible:outline-offset-0"
             />
           </label>
         </div>
-        <div className="flex flex-col gap-1 lg:items-end lg:pt-5">
+        <div className="flex flex-col gap-1.5 lg:items-end lg:pt-7">
           <button
             type="button"
             disabled={!estatus || descargando}
             onClick={descargar}
             aria-describedby="ayuda-descarga"
-            className="presionable inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-acento px-4 font-medium text-sobre-acento hover:bg-acento-fuerte disabled:cursor-not-allowed disabled:bg-hundido disabled:text-texto-3"
+            className="presionable inline-flex h-11 items-center justify-center gap-2 rounded-md bg-acento px-5 font-medium text-sobre-acento hover:bg-acento-fuerte disabled:cursor-not-allowed disabled:bg-hundido disabled:text-texto-3"
           >
             {descargando ? <IconoGiro /> : <IconoDescarga />}
-            {descargando ? "Procesando…" : "Descargar Word"}
+            {descargando ? "Generando documento…" : "Descargar en Word"}
           </button>
           <p
             id="ayuda-descarga"
@@ -133,9 +140,9 @@ export function BarraCierre({
             {mensaje && (mensaje.error ? <IconoAlerta className="size-4 shrink-0" /> : <IconoCheck className="size-4 shrink-0" />)}
             {mensaje?.texto ??
               (!estatus
-                ? "Elige un estatus para habilitar la descarga."
+                ? "Elige el estatus para habilitar la descarga."
                 : n === 0
-                  ? "Sin correcciones."
+                  ? "Sin correcciones al documento."
                   : n === 1
                     ? "Incluye 1 corrección."
                     : `Incluye ${n} correcciones.`)}

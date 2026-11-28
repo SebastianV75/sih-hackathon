@@ -1,15 +1,11 @@
+/** Logotipo: la palabra en serif con la comilla de apertura colgada en el margen. */
 export function Marca({ grande = false }: { grande?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-2">
-      <span
-        aria-hidden
-        className={`grid place-items-center rounded-lg bg-acento font-semibold text-sobre-acento ${
-          grande ? "size-10 text-xl" : "size-8 text-base"
-        }`}
-      >
-        V
+    <span translate="no" className={`serif relative inline-block font-medium text-texto ${grande ? "text-2xl" : "text-xl"}`}>
+      <span aria-hidden className="absolute right-full top-[0.08em] pr-[0.04em] text-[1.35em] leading-none text-acento">
+        “
       </span>
-      <span className={`font-semibold text-texto ${grande ? "text-2xl" : "text-lg"}`}>Verbatim</span>
+      Verbatim
     </span>
   );
 }

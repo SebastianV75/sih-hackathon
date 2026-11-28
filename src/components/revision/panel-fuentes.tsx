@@ -10,7 +10,7 @@ function Valor({ clave, valor, t }: { clave: string; valor: unknown; t: Textos }
   if (typeof valor === "boolean") {
     const [si, no] = t.booleanos[clave] ?? [`${t.campo(clave)}: sí`, `${t.campo(clave)}: no`];
     return (
-      <span className={`inline-flex items-center gap-1 text-xs font-medium ${valor ? "text-exito" : "text-error"}`}>
+      <span className={`inline-flex items-center gap-1 text-sm font-medium ${valor ? "text-exito" : "text-error"}`}>
         {valor ? <IconoCheck className="size-4" /> : <IconoAlerta className="size-4" />}
         {valor ? si : no}
       </span>
@@ -31,7 +31,7 @@ function Valor({ clave, valor, t }: { clave: string; valor: unknown; t: Textos }
 
 function Registro({ datos, t }: { datos: Record<string, unknown>; t: Textos }) {
   return (
-    <dl className="space-y-0.5 text-xs">
+    <dl className="space-y-0.5 text-sm">
       {Object.entries(datos).map(([k, v]) =>
         typeof v === "boolean" ? (
           <div key={k}>
@@ -59,24 +59,25 @@ export function PanelFuentes({ fuentes, t }: { fuentes: unknown; t: Textos }) {
   const bloques = entradas.filter(([, v]) => !!v && typeof v === "object");
 
   return (
-    <section aria-labelledby="titulo-fuentes" className="rounded-xl border border-borde bg-superficie p-4">
-      <h2 id="titulo-fuentes" className="text-base font-semibold">
-        Fuentes externas <span className="font-normal text-texto-3">(simuladas)</span>
+    <section aria-labelledby="titulo-fuentes">
+      <h2 id="titulo-fuentes" className="serif border-b border-linea pb-2 text-xl font-medium">
+        Registros externos
       </h2>
+      <p className="mt-2 text-xs text-texto-3">Consultas simuladas para la demostración.</p>
       {entradas.length === 0 ? (
         <p className="mt-2 text-sm text-texto-2">
           No hay registros para esta consulta. Verifica el dato directamente en la fuente.
         </p>
       ) : (
-        <div className="mt-3 space-y-4">
+        <div className="mt-1 divide-y divide-borde">
           {bloques.map(([clave, v]) => {
             const riesgo = t.riesgo.includes(clave);
             return (
-              <div key={clave}>
-                <h3 className="mb-1 text-sm font-semibold">{t.campo(clave)}</h3>
+              <div key={clave} className="py-3">
+                <h3 className="mb-1 text-sm font-medium">{t.campo(clave)}</h3>
                 {Array.isArray(v) ? (
                   v.length === 0 ? (
-                    <p className="flex items-center gap-2 text-xs font-medium text-exito">
+                    <p className="flex items-center gap-2 text-sm text-exito">
                       <IconoCheck className="size-4" /> {t.vacios[clave] ?? "Sin registros"}
                     </p>
                   ) : (
@@ -86,7 +87,7 @@ export function PanelFuentes({ fuentes, t }: { fuentes: unknown; t: Textos }) {
                           {riesgo && <IconoAlerta className="mt-0.5 size-4 shrink-0 text-error" />}
                           <div className="min-w-0">
                             {riesgo && <span className="sr-only">Hallazgo: </span>}
-                            {esObjeto(x) ? <Registro datos={x} t={t} /> : <span className="text-xs">{String(x)}</span>}
+                            {esObjeto(x) ? <Registro datos={x} t={t} /> : <span className="text-sm">{String(x)}</span>}
                           </div>
                         </li>
                       ))}
@@ -98,7 +99,11 @@ export function PanelFuentes({ fuentes, t }: { fuentes: unknown; t: Textos }) {
               </div>
             );
           })}
-          {simples.length > 0 && <Registro datos={Object.fromEntries(simples)} t={t} />}
+          {simples.length > 0 && (
+            <div className="py-3">
+              <Registro datos={Object.fromEntries(simples)} t={t} />
+            </div>
+          )}
         </div>
       )}
     </section>

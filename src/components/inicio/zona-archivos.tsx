@@ -26,7 +26,8 @@ export function ZonaArchivos({
 
   return (
     <div>
-      <span className="text-sm font-medium">Documentos en PDF</span>
+      <h3 className="serif text-xl font-medium">Expediente</h3>
+      <p className="mt-1 text-sm text-texto-2">Actas, poderes, reformas o comprobantes, en PDF digital o escaneado.</p>
       <label
         onDragOver={(e) => {
           e.preventDefault();
@@ -40,14 +41,14 @@ export function ZonaArchivos({
           setArrastrando(false);
           agregar(e.dataTransfer.files);
         }}
-        className={`mt-2 flex cursor-pointer flex-col items-center rounded-lg border border-dashed px-4 py-6 text-center transition-colors duration-150 ease-out has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-acento ${
-          arrastrando ? "border-acento bg-acento-suave" : error ? "border-error bg-error-suave" : "border-control bg-superficie"
+        className={`mt-4 flex cursor-pointer flex-col items-center rounded-md border border-dashed px-4 py-8 text-center transition-colors duration-150 ease-out has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-acento ${
+          arrastrando ? "border-acento bg-acento-suave" : error ? "border-error bg-error-suave" : "border-control bg-superficie hover:border-texto-3"
         }`}
       >
-        <IconoSubir className="size-6 text-texto-3" />
-        <span className="mt-2 text-sm font-medium">Sube un PDF para extraer los datos</span>
-        <span className="text-sm text-texto-2">
-          Arrástralo aquí o <span className="text-acento underline">elige archivos</span>. Digitales o escaneados.
+        <IconoSubir className="size-5 text-texto-3" />
+        <span className="mt-3 text-sm font-medium">Arrastra aquí los PDF del expediente</span>
+        <span className="mt-0.5 text-sm text-texto-2">
+          o <span className="font-medium text-acento underline underline-offset-2">elige los archivos</span> en tu equipo
         </span>
         <input
           type="file"
@@ -61,8 +62,10 @@ export function ZonaArchivos({
           }}
         />
       </label>
-      <p aria-live="polite" className="text-sm text-aviso">
-        {rechazados > 0 && `Se omitieron ${rechazados} archivo(s) que no son PDF. Conviértelos a PDF y súbelos de nuevo.`}
+      <p aria-live="polite" className="mt-1 text-sm text-aviso">
+        {rechazados > 0 && (rechazados === 1
+            ? "Se omitió 1 archivo que no es PDF. Conviértelo a PDF y agrégalo de nuevo."
+            : `Se omitieron ${rechazados} archivos que no son PDF. Conviértelos a PDF y agrégalos de nuevo.`)}
       </p>
       {error && (
         <p id="error-archivos" role="alert" className="mt-1 flex items-start gap-2 text-sm text-error">
@@ -71,17 +74,19 @@ export function ZonaArchivos({
         </p>
       )}
       {archivos.length > 0 && (
-        <ul aria-label="Archivos elegidos" className="mt-2 divide-y divide-borde">
+        <ul aria-label="Archivos elegidos" className="mt-3 divide-y divide-borde border-y border-borde">
           {archivos.map((f) => (
             <li key={f.name} className="flex items-center gap-3 text-sm">
               <IconoArchivo className="shrink-0 text-texto-3" />
-              <span className="min-w-0 flex-1 truncate">{f.name}</span>
+              <span className="folio min-w-0 flex-1 truncate text-texto" title={f.name}>
+                {f.name}
+              </span>
               <span className="text-xs tabular-nums text-texto-3">{tamano(f.size)}</span>
               <button
                 type="button"
                 aria-label={`Quitar ${f.name}`}
                 onClick={() => onCambio(archivos.filter((x) => x !== f))}
-                className="presionable grid size-10 place-items-center rounded-lg text-texto-3 hover:bg-hundido hover:text-texto"
+                className="presionable grid size-10 place-items-center rounded-md text-texto-3 hover:bg-hundido hover:text-texto"
               >
                 <IconoX className="size-4" />
               </button>

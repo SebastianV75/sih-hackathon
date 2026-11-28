@@ -5,7 +5,7 @@ const base = {
   viewBox: "0 0 24 24",
   fill: "none",
   stroke: "currentColor",
-  strokeWidth: 2,
+  strokeWidth: 1.6,
   strokeLinecap: "round" as const,
   strokeLinejoin: "round" as const,
   "aria-hidden": true,
@@ -69,5 +69,24 @@ export const IconoDescarga = ({ className }: P) => (
 export const IconoGiro = ({ className }: P) => (
   <svg {...base} className={`animate-spin ${className ?? ""}`}>
     <path d="M12 3a9 9 0 1 0 9 9" />
+  </svg>
+);
+export const IconoSello = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="m8 12.5 2.8 2.7L16.2 9.5" />
+  </svg>
+);
+export const IconoSalida = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M14 5h5v5" />
+    <path d="M19 5 11 13" />
+    <path d="M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4" />
+  </svg>
+);
+export const IconoFlecha = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M5 12h14" />
+    <path d="m13 6 6 6-6 6" />
   </svg>
 );

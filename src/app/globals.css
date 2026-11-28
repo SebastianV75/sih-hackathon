@@ -1,51 +1,59 @@
 @import "tailwindcss";
 
-/* Tokens semánticos. El modo oscuro tiene un solo mecanismo: la preferencia del sistema. */
+/*
+ * Papel y tinta. Un solo acento (verde tinta) que significa "verificado / proceder";
+ * los estados usan tonos apagados y siempre van con icono y texto.
+ * El modo oscuro tiene un solo mecanismo: la preferencia del sistema.
+ */
 :root {
   color-scheme: light dark;
-  --fondo: #f4f5f7;
-  --superficie: #ffffff;
-  --hundido: #eef0f3;
-  --borde: #d9dde3;
-  --control: #7d8592;
-  --texto: #131a26;
-  --texto-2: #424b5a;
-  --texto-3: #576070;
-  --acento: #1e3a8a;
-  --acento-fuerte: #172b69;
-  --acento-suave: #e9eefb;
-  --sobre-acento: #ffffff;
-  --error: #a3151f;
-  --error-suave: #fcebec;
-  --aviso: #7a4a00;
-  --aviso-suave: #fdf1d8;
-  --exito: #0c6140;
-  --exito-suave: #e3f4ec;
-  --sobre-exito: #ffffff;
+  --fondo: #f4f0e6;
+  --superficie: #fbf9f4;
+  --hundido: #ebe5d8;
+  --borde: #d9d1c0;
+  --linea: #1d1b17;
+  --control: #8b8371;
+  --texto: #1d1b17;
+  --texto-2: #4b463c;
+  --texto-3: #6a6355;
+  --acento: #1f4a39;
+  --acento-fuerte: #143326;
+  --acento-suave: #e2e9df;
+  --sobre-acento: #fbf9f4;
+  --error: #9b2b20;
+  --error-suave: #f4e1d9;
+  --aviso: #7a5200;
+  --aviso-suave: #f2e5c4;
+  --exito: #1f4a39;
+  --exito-suave: #e2e9df;
+  --sobre-exito: #fbf9f4;
+  --seleccion: #cfdccb;
   --salida: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --fondo: #0e1116;
-    --superficie: #171b22;
-    --hundido: #20262f;
-    --borde: #303845;
-    --control: #727d8e;
-    --texto: #edf0f4;
-    --texto-2: #c3cad5;
-    --texto-3: #a2abba;
-    --acento: #9db4ff;
-    --acento-fuerte: #bacaff;
-    --acento-suave: #1e2848;
-    --sobre-acento: #0e1530;
-    --error: #ff9da0;
-    --error-suave: #3a1c20;
-    --aviso: #f2c267;
-    --aviso-suave: #362a12;
-    --exito: #7ed6ab;
-    --exito-suave: #12301f;
-    --sobre-exito: #062015;
+    --fondo: #15140f;
+    --superficie: #1c1b15;
+    --hundido: #26241d;
+    --borde: #38352b;
+    --linea: #d8d1c1;
+    --control: #7d7665;
+    --texto: #ece6d8;
+    --texto-2: #c7bfad;
+    --texto-3: #a39b88;
+    --acento: #93c7aa;
+    --acento-fuerte: #b5dcc4;
+    --acento-suave: #1e2d25;
+    --sobre-acento: #10201a;
+    --error: #f0a08f;
+    --error-suave: #3a1f19;
+    --aviso: #e6c072;
+    --aviso-suave: #342a14;
+    --exito: #93c7aa;
+    --exito-suave: #1e2d25;
+    --sobre-exito: #10201a;
+    --seleccion: #2f4a3c;
   }
 }
 
@@ -57,6 +65,7 @@
   --color-superficie: var(--superficie);
   --color-hundido: var(--hundido);
   --color-borde: var(--borde);
+  --color-linea: var(--linea);
   --color-control: var(--control);
   --color-texto: var(--texto);
   --color-texto-2: var(--texto-2);
@@ -73,59 +82,131 @@
   --color-exito-suave: var(--exito-suave);
   --color-sobre-exito: var(--sobre-exito);
 
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 
-  /* Escala fija de 6 tamaños, interlineado sin unidad */
+  /* Escala fija; cada tamaño trae su interlineado sin unidad */
   --text-*: initial;
   --text-xs: 0.75rem;
-  --text-xs--line-height: 1.5;
+  --text-xs--line-height: 1.45;
   --text-sm: 0.875rem;
   --text-sm--line-height: 1.5;
   --text-base: 1rem;
-  --text-base--line-height: 1.5;
-  --text-lg: 1.125rem;
-  --text-lg--line-height: 1.3;
-  --text-xl: 1.375rem;
-  --text-xl--line-height: 1.3;
-  --text-2xl: 1.75rem;
-  --text-2xl--line-height: 1.2;
+  --text-base--line-height: 1.55;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.4;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.25;
+  --text-2xl: 2.125rem;
+  --text-2xl--line-height: 1.15;
+  --text-3xl: 3rem;
+  --text-3xl--line-height: 1.05;
+
+  --radius-*: initial;
+  --radius-sm: 2px;
+  --radius: 3px;
+  --radius-md: 4px;
+  --radius-full: 9999px;
 }
 
-body {
-  background: var(--fondo);
-  color: var(--texto);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+@layer base {
+  html {
+    scrollbar-color: var(--control) var(--fondo);
+  }
+
+  body {
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  ::selection {
+    background: var(--seleccion);
+    color: var(--texto);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+
+  input,
+  textarea {
+    background: var(--superficie);
+    color: var(--texto);
+    caret-color: var(--acento);
+  }
+  ::placeholder {
+    color: var(--texto-3);
+    opacity: 1;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: from-font;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--acento);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  a,
+  button,
+  label,
+  input,
+  textarea {
+    touch-action: manipulation;
+  }
 }
 
-h1,
-h2,
-h3 {
-  text-wrap: balance;
-}
-h1 {
-  letter-spacing: -0.01em;
-}
-p {
-  text-wrap: pretty;
-}
+@layer components {
+  /* Títulos y valores del documento: serif con tamaño óptico automático */
+  .serif {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    letter-spacing: -0.005em;
+  }
 
-input,
-textarea {
-  background: var(--superficie);
-  color: var(--texto);
-}
-::placeholder {
-  color: var(--texto-3);
-}
+  /* Referencias de folio: documento y página */
+  .folio {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
 
-:focus-visible {
-  outline: 2px solid var(--acento);
-  outline-offset: 2px;
-}
+  /* Puntuación colgante: la comilla de apertura queda fuera de la línea del texto */
+  .colgante {
+    padding-inline-start: 0.5em;
+    text-indent: -0.5em;
+  }
+  .colgante::before {
+    content: "\201C";
+    color: var(--acento);
+    display: inline-block;
+    width: 0.5em;
+    text-indent: 0;
+    font-style: normal;
+  }
 
-button:not(:disabled) {
-  cursor: pointer;
+  /* Encabezados de columna en versalitas reales */
+  .versalitas {
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.04em;
+    font-weight: 500;
+  }
 }
 
 /* Respuesta al presionar */
@@ -137,16 +218,16 @@ button:not(:disabled) {
     color 150ms var(--salida);
 }
 .presionable:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
-/* Que el encabezado de tabla y la barra de cierre no tapen el elemento enfocado */
+/* La barra de decisión no tapa el elemento enfocado */
 html {
-  scroll-padding-block-start: 3rem;
+  scroll-padding-block-start: 1rem;
 }
 @media (width >= 64rem) {
   html {
-    scroll-padding-block-end: 11rem;
+    scroll-padding-block-end: 12rem;
   }
 }
 
