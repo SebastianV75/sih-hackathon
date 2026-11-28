@@ -34,6 +34,7 @@ export async function generarDocx(
   const fechaConsulta = resultado.fuentes?.fechaConsulta ?? resultado.generadoEn.slice(0, 10);
   const c = new Constructor(revision.correcciones ?? {}, fechaConsulta);
   const nombre = resultado.entradas.nombre ?? "";
+  const abogado = revision.abogado?.trim() ?? "";
   const declarado = resultado.entradas.domicilioDeclarado ?? "";
 
   const filas: [string, string, DatoVerificado][] = [
@@ -99,13 +100,15 @@ export async function generarDocx(
     ]),
     new Paragraph({
       spacing: { before: 360 },
-      children: [t("Nombre y firma del revisor: ______________________________")],
+      children: [t("______________________________________")],
     }),
+    parrafo([t(abogado ? `Revisó: ${abogado}` : "Revisó: ______________________________")]),
+    parrafo([t(`Fecha: ${fechaConsulta}`)]),
   );
 
   return empaquetarDocx({
     titulo: `Ficha de verificación de domicilio — ${nombre || e.titular.valor || ""}`,
-    encabezado: "Socius — borrador para revisión",
+    encabezado: "Verbatim — borrador para revisión",
     hijos,
     footnotes: c.footnotes,
   });

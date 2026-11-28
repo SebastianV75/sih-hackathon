@@ -1,4 +1,5 @@
 import type { Plantilla } from "@/motor/tipos";
+import { slugArchivo } from "@/motor/archivo";
 import { generarAlertas } from "./alertas";
 import { generarDocx } from "./docx";
 import { Extraccion, ResultadoDomicilio, type FuentesDomicilio } from "./esquema";
@@ -24,6 +25,8 @@ export const verificacionDomicilio: Plantilla<Extraccion, FuentesDomicilio> = {
   consultarFuentes,
   generarAlertas,
   generarDocx,
+  nombreArchivo: (r) =>
+    `ficha-domicilio-${slugArchivo(r.entradas.nombre || r.extraccion.titular.valor || "") || "titular"}.docx`,
   demos: [
     {
       slug: "domicilio-correcto",

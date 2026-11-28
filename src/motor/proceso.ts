@@ -71,7 +71,8 @@ export async function procesar(s: SolicitudConsulta): Promise<ResultadoConsulta>
   const verificada = verificarCitas(extraccion, textos);
   const resueltas = plantilla.resolverEntradas?.(entradas, extraccion) ?? entradas;
   const fuentes = (await plantilla.consultarFuentes?.(entradas, extraccion)) ?? null;
-  const alertas = plantilla.generarAlertas({ extraccion: verificada, fuentes, entradas });
+  const generadoEn = new Date().toISOString();
+  const alertas = plantilla.generarAlertas({ extraccion: verificada, fuentes, entradas, generadoEn });
 
   const resultado: ResultadoConsulta = {
     // Las entradas resueltas también van en la raíz (la interfaz inicial lee razonSocial y rfc ahí).
@@ -82,7 +83,7 @@ export async function procesar(s: SolicitudConsulta): Promise<ResultadoConsulta>
     extraccion: verificada,
     fuentes,
     alertas,
-    generadoEn: new Date().toISOString(),
+    generadoEn,
     modo: modoDemo ? "demo" : "real",
     ...(slug ? { slug } : {}),
   };
