@@ -33,7 +33,7 @@ Se elige un expediente de demostración y se obtiene, sin ninguna clave:
 - Las fuentes externas simuladas consultadas.
 - El Word descargable.
 
-Las alertas reales de cada demo están en [docs/demo.md](docs/demo.md) y las salidas completas en [docs/ejemplos/](docs/ejemplos/).
+Las alertas y conteos de cada demo y las salidas completas están en [docs/ejemplos/](docs/ejemplos/).
 
 ## Cómo funciona (resumen)
 
@@ -107,12 +107,11 @@ Costo aproximado: entre US$0.16 y US$0.18 por expediente. Las citas que no son v
 - `expedientes-demo/`: 5 expedientes ficticios en PDF, cada uno con `esperado.json` (respuestas de referencia y fixture del modo demo).
 - `data/`: respuestas simuladas de las fuentes externas (`fuentes-ficticias.json`, `fuentes-domicilio-ficticias.json`).
 - `scripts/`: generadores de los PDF ficticios (`generar-expedientes.py`, `generar-domicilio.py`) y `probar-extraccion.ts`.
-- `docs/`: [arquitectura](docs/arquitectura.md), [guion de demo](docs/demo.md) y [ejemplos de salida](docs/ejemplos/).
+- `docs/`: [arquitectura](docs/arquitectura.md) y [ejemplos de salida](docs/ejemplos/).
 
 ## Documentación
 
 - [docs/arquitectura.md](docs/arquitectura.md): flujo, contrato de plantilla, verificación, modos, proveedores, API y cómo agregar una plantilla.
-- [docs/demo.md](docs/demo.md): guion de 3 a 4 minutos con las alertas reales de cada caso.
 - [docs/ejemplos/](docs/ejemplos/): salidas reales del modo demo (JSON y un Word).
 
 ## Datos ficticios
