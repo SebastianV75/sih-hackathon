@@ -1,17 +1,9 @@
-import type {
-  Alerta,
-  DatoVerificado,
-  ExtraccionVerificada,
-  FuentesExternas,
-} from "./esquema";
-import { normalizarTexto } from "./verificacion";
-
-type Contexto = { razonSocialCapturada?: string; rfcCapturado?: string };
+import type { Alerta, ContextoAlertas, DatoVerificado } from "@/motor/tipos";
+import { alertasDeRespaldo, fuenteDato, normalizarTexto } from "@/motor/verificacion";
+import type { ExtraccionVerificada, FuentesExternas } from "./esquema";
 
 const n = (s: string | null | undefined) => normalizarTexto(s ?? "");
 const hay = (d: DatoVerificado) => d.valor !== null && d.verificacion !== "no_encontrado";
-const fuenteDato = (d: DatoVerificado) =>
-  d.documento ? `${d.documento}${d.pagina ? ` p. ${d.pagina}` : ""}` : undefined;
 const esSi = (d: DatoVerificado) => n(d.valor).startsWith("si");
 const esNo = (d: DatoVerificado) => n(d.valor).startsWith("no");
 
@@ -33,10 +25,11 @@ export function denominacionVigente(e: ExtraccionVerificada): string | null {
 
 /** Cruza extracción y fuentes externas y genera alertas (reglas deterministas). */
 export function generarAlertas(
-  e: ExtraccionVerificada,
-  fuentes: FuentesExternas | null,
-  ctx: Contexto = {},
+  ctx: ContextoAlertas<ExtraccionVerificada, FuentesExternas>,
 ): Alerta[] {
+  const { extraccion: e, fuentes } = ctx;
+  const razonSocialCapturada = ctx.entradas.razonSocial || undefined;
+  const rfcCapturado = ctx.entradas.rfc ? ctx.entradas.rfc.toUpperCase() : undefined;
   const out: Alerta[] = [];
   const g = e.datosGenerales;
   const sf = fuentes ? `SIGER 2.0 (simulado), consulta ${fuentes.fechaConsulta}` : undefined;
@@ -71,23 +64,23 @@ export function generarAlertas(
 
   // 2. Consistencia de datos capturados
   const vigente = denominacionVigente(e);
-  if (ctx.razonSocialCapturada) {
-    const cap = n(ctx.razonSocialCapturada);
+  if (razonSocialCapturada) {
+    const cap = n(razonSocialCapturada);
     const candidatas = [g.denominacion.valor, vigente].filter(Boolean).map(n);
     if (candidatas.length && !candidatas.includes(cap)) {
       out.push({
         nivel: "alta",
         tipo: "inconsistencia",
-        mensaje: `La razón social capturada ("${ctx.razonSocialCapturada}") no coincide con la extraída del expediente ("${vigente ?? g.denominacion.valor}").`,
+        mensaje: `La razón social capturada ("${razonSocialCapturada}") no coincide con la extraída del expediente ("${vigente ?? g.denominacion.valor}").`,
         fuente: fuenteDato(g.denominacion),
       });
     }
   }
-  if (ctx.rfcCapturado && g.rfc.valor && n(ctx.rfcCapturado) !== n(g.rfc.valor)) {
+  if (rfcCapturado && g.rfc.valor && n(rfcCapturado) !== n(g.rfc.valor)) {
     out.push({
       nivel: "alta",
       tipo: "inconsistencia",
-      mensaje: `El RFC capturado (${ctx.rfcCapturado}) no coincide con el extraído del expediente (${g.rfc.valor}).`,
+      mensaje: `El RFC capturado (${rfcCapturado}) no coincide con el extraído del expediente (${g.rfc.valor}).`,
       fuente: fuenteDato(g.rfc),
     });
   }
@@ -194,37 +187,8 @@ export function generarAlertas(
     }
   }
 
-  // 7. Calidad de respaldo documental
-  const visuales = new Map<string, number>();
-  const recorrer = (v: unknown, ruta: string) => {
-    if (Array.isArray(v)) return v.forEach((x, i) => recorrer(x, `${ruta}[${i}]`));
-    if (!v || typeof v !== "object") return;
-    const o = v as Record<string, unknown>;
-    if ("verificacion" in o && "cita" in o) {
-      const d = o as DatoVerificado;
-      if (d.verificacion === "cita_no_coincide") {
-        out.push({
-          nivel: "media",
-          tipo: "inconsistencia",
-          mensaje: `Dato sin respaldo en el documento (${ruta}): la cita no se encontró en el texto.`,
-          fuente: fuenteDato(d),
-        });
-      } else if (d.verificacion === "verificacion_visual") {
-        visuales.set(d.documento ?? "(sin documento)", (visuales.get(d.documento ?? "(sin documento)") ?? 0) + 1);
-      }
-      return;
-    }
-    for (const [k, x] of Object.entries(o)) recorrer(x, ruta ? `${ruta}.${k}` : k);
-  };
-  recorrer(e, "");
-  for (const [doc, cuantos] of visuales) {
-    out.push({
-      nivel: "baja",
-      tipo: "inconsistencia",
-      mensaje: `Revisar contra el documento escaneado: ${cuantos} dato(s) de ${doc} no se pudieron verificar con texto.`,
-      fuente: doc,
-    });
-  }
+  // 7. Calidad de respaldo documental (genérica del motor)
+  out.push(...alertasDeRespaldo(e));
 
   const orden = { alta: 0, media: 1, baja: 2 } as const;
   return out.sort((a, b) => orden[a.nivel] - orden[b.nivel]);

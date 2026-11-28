@@ -40,8 +40,10 @@ npm run lint
 
 ## Estructura del repositorio
 
-- `src/app/`: interfaz y rutas de API (`/api/consulta`, `/api/dictamen`, `/api/documento`).
-- `src/lib/`: esquema, extracción, verificación de citas, fuentes externas, alertas y generación del Word.
+- `src/app/`: interfaz y rutas de API (`/api/consulta`, `/api/dictamen`, `/api/documento`, `/api/plantillas`).
+- `src/motor/`: el motor genérico: tipos y contrato `Plantilla`, texto por página de los PDF, verificación de citas, extracción (stub, pendiente), orquestación del proceso y utilidades para el Word (notas al pie con fuente).
+- `src/plantillas/`: registro de plantillas y cada plantilla. `dictamen-persona-moral/` es la primera (esquema, instrucciones de extracción, fuentes, alertas y Word).
+- `src/lib/esquema.ts`: re-exportaciones por compatibilidad con la interfaz inicial.
 - `src/components/`: componentes de la interfaz.
 - `expedientes-demo/`: 3 expedientes ficticios en PDF, cada uno con `esperado.json` (clave de respuestas y fixture del modo demo).
 - `data/fuentes-ficticias.json`: respuestas simuladas de las fuentes externas.
@@ -50,3 +52,7 @@ npm run lint
 ## Datos ficticios
 
 Todos los datos, personas, empresas, RFC, notarías y documentos son **ficticios**. Cada página de los PDF de demostración lo indica. Conforme a las reglas del track, las fuentes externas (registro público, listas, juicios, INE, mapas) están **simuladas**; no se consulta ningún servicio real.
+
+## Agregar una plantilla
+
+Crear `src/plantillas/<id>/` con su esquema (cada hoja es un `Dato` con valor, documento, página y cita), `instrucciones`, reglas de alertas, fuentes opcionales y generador de Word, exportar un objeto `Plantilla` y registrarlo en `src/plantillas/index.ts`. El motor se encarga de extraer, verificar citas, cruzar fuentes y alertar.
