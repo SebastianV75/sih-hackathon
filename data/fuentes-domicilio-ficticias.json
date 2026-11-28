@@ -1,0 +1,18 @@
+{
+  "de los olmos 245 jardines de ejemplo 31200": {
+    "maps": {
+      "domicilio": "Calle de los Olmos 245, Jardines de Ejemplo, C.P. 31200",
+      "existe": true,
+      "tipoLugar": "casa habitación",
+      "esHabitacionOLocal": true
+    }
+  },
+  "avenida del ejemplo 1180 parque industrial muestra 31183": {
+    "maps": {
+      "domicilio": "Avenida del Ejemplo 1180, Parque Industrial Muestra, C.P. 31183",
+      "existe": true,
+      "tipoLugar": "nave industrial",
+      "esHabitacionOLocal": true
+    }
+  }
+}
