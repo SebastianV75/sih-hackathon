@@ -1,58 +1,120 @@
 # Socius
 
-Motor de Super Intelligence (SI) que **llena formatos a partir de documentos, con la fuente de cada dato**. Proyecto del hackatón SIH, track "SI for Paperwork", patrocinado por Equity Link.
+**Sin inventar nada: cada dato con su fuente.**
 
-> Estado: en desarrollo durante el hackatón.
+Socius es un motor de Super Intelligence (SI) que llena formatos a partir de documentos y registra la fuente de cada dato: documento, página y cita literal. Proyecto del hackatón SIH, track "SI for Paperwork", patrocinado por Equity Link.
 
 ## El problema
 
-En Equity Link, preparar un **dictamen legal de persona moral** implica leer el expediente completo de una empresa (acta constitutiva, reformas de estatutos, poderes), copiar datos a un formato, contrastarlos con fuentes externas (registro público, listas de riesgo, juicios, identificaciones, domicilio) y dejar constancia de dónde salió cada dato. Es lento, repetitivo y propenso a errores, y el abogado debe poder justificar cada afirmación.
+Preparar un dictamen legal de persona moral implica leer el expediente completo de una empresa (acta constitutiva, reformas de estatutos, poderes), copiar datos a un formato, contrastarlos con fuentes externas (registro público, listas de riesgo, juicios, identificaciones, domicilio) y dejar constancia de dónde salió cada dato. Es lento y repetitivo, y el abogado debe poder justificar cada afirmación. Un modelo que "llena el formato" sin respaldo no sirve: un dato inventado es peor que un dato faltante.
 
-## Qué hace Socius
+## La solución
 
-1. Recibe un expediente (PDFs), la razón social y el RFC.
-2. Extrae los datos del formato y, **por cada dato, registra documento, página y cita literal**.
-3. **Verifica cada cita** contra el texto del PDF y la página indicada. Las páginas escaneadas (sin capa de texto) se marcan para verificación visual.
-4. Cruza el resultado con fuentes externas (simuladas) y genera **alertas**: datos faltantes, reformas no inscritas, facultades insuficientes, identificaciones vencidas, coincidencias en listas, domicilio que no corresponde al giro.
-5. El abogado revisa, corrige por campo, define el estatus y **descarga un Word editable** con cada dato referenciado a su fuente en notas al pie.
+1. El usuario sube el expediente (PDF) y captura las entradas de la plantilla (por ejemplo razón social y RFC).
+2. El modelo extrae los datos del formato. Por cada dato devuelve **valor, documento, página y cita literal**.
+3. **El código, no el modelo, verifica cada cita**: comprueba que el texto citado exista en esa página de ese PDF. Si no existe, el dato queda marcado. Las páginas sin capa de texto (escaneadas) se marcan para verificación visual.
+4. El motor cruza el resultado con fuentes externas **simuladas** y levanta **alertas deterministas** (reglas en código, sin modelo).
+5. El revisor corrige campo por campo, decide el estatus (procedente, procedente con observaciones, no procedente) y descarga un **Word editable** con cada dato referenciado a su fuente en notas al pie.
 
-Socius es un **motor genérico**: el formato a llenar es una *plantilla* (esquema de datos, instrucciones de extracción, fuentes, reglas de alertas y documento de salida). El dictamen legal de persona moral es la primera plantilla.
+## Qué se ve en la demo
 
-## Stack
+Se elige un expediente de demostración y se obtiene, sin ninguna clave:
 
-Next.js 16 (App Router) + TypeScript + Tailwind, Zod (esquemas y validación), unpdf (texto por página), docx (Word editable).
+- Cada dato con su estado de verificación (`verificado`, `verificacion_visual`, `no_encontrado`, `cita_no_coincide`).
+- Las alertas por prioridad, cada una con su fuente.
+- Las fuentes externas simuladas consultadas.
+- El Word descargable.
 
-## Cómo correrlo
+Las alertas reales de cada demo están en [docs/demo.md](docs/demo.md) y las salidas completas en [docs/ejemplos/](docs/ejemplos/).
+
+## Cómo funciona (resumen)
+
+```
+PDF → texto por página → extracción (valor + documento + página + cita)
+    → verificación de citas → fuentes externas simuladas → alertas
+    → revisión humana → Word editable
+```
+
+El motor (`src/motor/`) no conoce ningún formato concreto. Cada formato es una **plantilla** (`src/plantillas/<id>/`) que aporta esquema de datos, instrucciones de extracción, fuentes, reglas de alertas y generador del Word. Detalle en [docs/arquitectura.md](docs/arquitectura.md).
+
+## Inicio rápido
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Abrir http://localhost:3000. **El modo demo funciona sin ninguna clave**: usa los 3 expedientes ficticios de `expedientes-demo/` con su extracción de referencia, y ejecuta de verdad la verificación de citas contra los PDFs, las fuentes simuladas, las alertas y la generación del Word.
+Abrir http://localhost:3000.
 
-Para el modo real (extracción con un modelo) define la clave en `.env.local` (ver `.env.example`).
+**Modo demo (sin clave).** Si no hay ninguna clave de modelo configurada, la aplicación trabaja en modo demo: usa los expedientes ficticios de `expedientes-demo/` con su extracción de referencia (`esperado.json`) y ejecuta de verdad la verificación de citas contra los PDF, las fuentes simuladas, las alertas y la generación del Word. No hace llamadas a ningún servicio de pago.
+
+**Modo real.** Define una clave en `.env.local` (ver `.env.example`):
+
+```bash
+ANTHROPIC_API_KEY=...   # modelo por defecto: claude-opus-5-5
+# o bien
+OPENAI_API_KEY=...      # modelo por defecto: gpt-6.2-sol
+```
+
+Variables opcionales:
+
+- `PROVEEDOR_MODELO`: `anthropic` u `openai`. Si se omite, se elige por la llave presente (primero `ANTHROPIC_API_KEY`).
+- `MODELO`: cambia el modelo del proveedor elegido.
+
+Con una clave definida, subir PDF propios usa extracción real. Con `demo=<slug>` se usa siempre el expediente de demostración.
 
 ```bash
 npm run build   # compilación de producción
 npm run lint
+npx tsx scripts/probar-extraccion.ts [slug...]   # extracción real contra los demos del dictamen (requiere clave)
 ```
 
-## Estructura del repositorio
+### Resultados de la extracción real
 
-- `src/app/`: interfaz y rutas de API (`/api/consulta`, `/api/dictamen`, `/api/documento`, `/api/plantillas`).
-- `src/motor/`: el motor genérico: tipos y contrato `Plantilla`, texto por página de los PDF, verificación de citas, extracción (stub, pendiente), orquestación del proceso y utilidades para el Word (notas al pie con fuente).
-- `src/plantillas/`: registro de plantillas y cada plantilla. `dictamen-persona-moral/` es la primera (esquema, instrucciones de extracción, fuentes, alertas y Word).
-- `src/lib/esquema.ts`: re-exportaciones por compatibilidad con la interfaz inicial.
-- `src/components/`: componentes de la interfaz.
-- `expedientes-demo/`: 3 expedientes ficticios en PDF, cada uno con `esperado.json` (clave de respuestas y fixture del modo demo).
-- `data/fuentes-ficticias.json`: respuestas simuladas de las fuentes externas.
-- `scripts/generar-expedientes.py`: genera los PDF y los `esperado.json` de demostración.
+Medido con `scripts/probar-extraccion.ts` sobre los 3 expedientes de demostración del dictamen, con `claude-opus-5-5`:
+
+| Expediente | Citas verificadas |
+|---|---|
+| empresa-limpia | 32/32 |
+| empresa-con-problemas | 27/32 y 5 pendientes de verificación visual (poder escaneado, solo imagen) |
+| empresa-en-lista | 36/36 |
+
+Costo aproximado: entre US$0.16 y US$0.18 por expediente. Las citas que no son visuales se verificaron todas.
+
+## Plantillas
+
+| Id | Formato | Entradas | Demos |
+|---|---|---|---|
+| `dictamen-persona-moral` | Dictamen Legal de Persona Moral | `razonSocial`, `rfc` | `empresa-limpia`, `empresa-con-problemas`, `empresa-en-lista` |
+| `verificacion-domicilio` | Ficha de verificación de domicilio | `nombre`, `domicilioDeclarado` | `domicilio-correcto`, `domicilio-con-observaciones` |
+
+`verificacion-domicilio` se agregó sin modificar nada en `src/motor/`, lo que muestra que el motor es genérico. Pasos para agregar otra: [docs/arquitectura.md](docs/arquitectura.md#cómo-agregar-una-plantilla).
+
+## Mapa del repositorio
+
+- `src/motor/`: motor genérico. `tipos.ts` (contrato `Plantilla`, `Dato`, estados de verificación), `documentos.ts` (texto por página), `verificacion.ts` (verificación de citas y alertas de respaldo), `extraccion.ts` (prompt, esquema y llamada al modelo), `proveedores/` (Anthropic y OpenAI), `proceso.ts` (orquestación), `docx.ts` (utilidades de Word con notas al pie).
+- `src/plantillas/`: registro (`index.ts`) y cada plantilla (`dictamen-persona-moral/`, `verificacion-domicilio/`).
+- `src/app/api/`: `consulta`, `dictamen`, `documento`, `plantillas`.
+- `src/app/`, `src/components/`, `src/lib/`: interfaz.
+- `expedientes-demo/`: 5 expedientes ficticios en PDF, cada uno con `esperado.json` (respuestas de referencia y fixture del modo demo).
+- `data/`: respuestas simuladas de las fuentes externas (`fuentes-ficticias.json`, `fuentes-domicilio-ficticias.json`).
+- `scripts/`: generadores de los PDF ficticios (`generar-expedientes.py`, `generar-domicilio.py`) y `probar-extraccion.ts`.
+- `docs/`: [arquitectura](docs/arquitectura.md), [guion de demo](docs/demo.md) y [ejemplos de salida](docs/ejemplos/).
+
+## Documentación
+
+- [docs/arquitectura.md](docs/arquitectura.md): flujo, contrato de plantilla, verificación, modos, proveedores, API y cómo agregar una plantilla.
+- [docs/demo.md](docs/demo.md): guion de 3 a 4 minutos con las alertas reales de cada caso.
+- [docs/ejemplos/](docs/ejemplos/): salidas reales del modo demo (JSON y un Word).
 
 ## Datos ficticios
 
-Todos los datos, personas, empresas, RFC, notarías y documentos son **ficticios**. Cada página de los PDF de demostración lo indica. Conforme a las reglas del track, las fuentes externas (registro público, listas, juicios, INE, mapas) están **simuladas**; no se consulta ningún servicio real.
+Todos los datos, personas, empresas, RFC, notarías y documentos son **ficticios**; cada página de los PDF de demostración lo indica. Conforme a las reglas del track, las fuentes externas (registro público, listas, juicios, INE, mapas) están **simuladas**: no se consulta ningún servicio real.
 
-## Agregar una plantilla
+## Estado actual
 
-Crear `src/plantillas/<id>/` con su esquema (cada hoja es un `Dato` con valor, documento, página y cita), `instrucciones`, reglas de alertas, fuentes opcionales y generador de Word, exportar un objeto `Plantilla` y registrarlo en `src/plantillas/index.ts`. El motor se encarga de extraer, verificar citas, cruzar fuentes y alertar.
+- Motor genérico, dos plantillas, rutas de API, verificación de citas, alertas y Word: en `main`.
+- Extracción real con Anthropic (por defecto) u OpenAI: en `main`.
+- Interfaz de consulta y revisión guiada por plantillas: en revisión en el PR #3 (rama `feat/interfaz`). Hasta que se integre, la interfaz de `main` es la inicial.
+- Limitaciones conocidas de la interfaz en revisión: el nombre del abogado solo vive en la interfaz (no llega al Word) y las correcciones se pierden al recargar la página.
+- Las fuentes externas son simuladas por diseño.
