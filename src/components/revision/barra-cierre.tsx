@@ -48,7 +48,7 @@ export function BarraCierre({
       const url = URL.createObjectURL(await res.blob());
       const a = document.createElement("a");
       a.href = url;
-      a.download = nombre ?? "documento.docx";
+      a.download = nombre ?? "verbatim.docx";
       document.body.appendChild(a);
       a.click();
       a.remove();

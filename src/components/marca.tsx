@@ -7,9 +7,9 @@ export function Marca({ grande = false }: { grande?: boolean }) {
           grande ? "size-10 text-xl" : "size-8 text-base"
         }`}
       >
-        S
+        V
       </span>
-      <span className={`font-semibold text-texto ${grande ? "text-2xl" : "text-lg"}`}>Socius</span>
+      <span className={`font-semibold text-texto ${grande ? "text-2xl" : "text-lg"}`}>Verbatim</span>
     </span>
   );
 }

@@ -114,7 +114,7 @@ export default function Consulta() {
       <header className="border-b border-borde bg-superficie">
         <div className="mx-auto max-w-[1440px] px-4 py-3">
           <div className="flex items-center justify-between gap-4">
-            <Link href="/" aria-label="Socius: iniciar nueva consulta" className="flex min-h-10 items-center rounded-lg">
+            <Link href="/" aria-label="Verbatim: iniciar nueva consulta" className="flex min-h-10 items-center rounded-lg">
               <Marca />
             </Link>
             <Link

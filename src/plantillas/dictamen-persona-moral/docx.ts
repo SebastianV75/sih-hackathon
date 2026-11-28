@@ -222,7 +222,7 @@ export async function generarDocx(
 
   return empaquetarDocx({
     titulo: `Dictamen Legal de Persona Moral — ${razonSocial}`,
-    encabezado: "Socius — borrador para revisión del abogado",
+    encabezado: "Verbatim — borrador para revisión del abogado",
     hijos,
     footnotes: c.footnotes,
   });

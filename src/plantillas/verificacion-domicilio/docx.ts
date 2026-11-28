@@ -105,7 +105,7 @@ export async function generarDocx(
 
   return empaquetarDocx({
     titulo: `Ficha de verificación de domicilio — ${nombre || e.titular.valor || ""}`,
-    encabezado: "Socius — borrador para revisión",
+    encabezado: "Verbatim — borrador para revisión",
     hijos,
     footnotes: c.footnotes,
   });
