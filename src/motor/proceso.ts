@@ -1,7 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { obtenerTextosPorPagina, textosDeArchivos } from "./documentos";
-import { extraer } from "./extraccion";
+import { ErrorModelo, extraer, hayModelo } from "./extraccion";
 import { verificarCitas } from "./verificacion";
 import type { Archivo, Plantilla, ResultadoConsulta } from "./tipos";
 
@@ -30,8 +30,7 @@ export type SolicitudConsulta = {
 export async function procesar(s: SolicitudConsulta): Promise<ResultadoConsulta> {
   const { plantilla, entradas, archivos } = s;
   const demo = (s.demo ?? "").trim();
-  const hayModelo = Boolean(process.env.ANTHROPIC_API_KEY || process.env.OPENAI_API_KEY);
-  const modoDemo = Boolean(demo) || !hayModelo;
+  const modoDemo = Boolean(demo) || !hayModelo();
 
   let extraccion: unknown;
   let documentos: string[] = archivos.map((f) => f.nombre);
@@ -61,7 +60,12 @@ export async function procesar(s: SolicitudConsulta): Promise<ResultadoConsulta>
       throw new ErrorProceso("Sube al menos un documento del expediente.", 400);
     }
     textos = await textosDeArchivos(archivos);
-    extraccion = plantilla.esquema.parse(await extraer(plantilla, archivos));
+    try {
+      extraccion = await extraer(plantilla, archivos);
+    } catch (e) {
+      if (e instanceof ErrorModelo) throw new ErrorProceso(e.message, e.estatus);
+      throw e;
+    }
   }
 
   const verificada = verificarCitas(extraccion, textos);
