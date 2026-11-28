@@ -123,6 +123,6 @@ Todos los datos, personas, empresas, RFC, notarías y documentos son **ficticios
 
 - Motor genérico, dos plantillas, rutas de API, verificación de citas, alertas y Word: en `main`.
 - Extracción real con Anthropic (por defecto) u OpenAI: en `main`.
-- Interfaz de consulta y revisión guiada por plantillas: en revisión en el PR #3 (rama `feat/interfaz`). Hasta que se integre, la interfaz de `main` es la inicial.
-- Limitaciones conocidas de la interfaz en revisión: el nombre del abogado solo vive en la interfaz (no llega al Word) y las correcciones se pierden al recargar la página.
+- Interfaz de consulta y revisión guiada por plantillas: en `main` (PR #3). El nombre del abogado llega a la firma del Word y cada plantilla descarga con su propio nombre de archivo.
+- Limitación conocida de la interfaz: las correcciones no se guardan; se pierden al recargar la página.
 - Las fuentes externas son simuladas por diseño.
