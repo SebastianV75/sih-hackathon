@@ -1,10 +1,15 @@
-/** Logotipo: la palabra en serif con la comilla de apertura colgada en el margen. */
-export function Marca({ grande = false }: { grande?: boolean }) {
+/** Logotipo: la palabra con una banda de marcatexto detrás de su mitad inferior. */
+export function Marca({ grande = false, sobreOscuro = false }: { grande?: boolean; sobreOscuro?: boolean }) {
   return (
-    <span translate="no" className={`serif relative inline-block font-medium text-texto ${grande ? "text-2xl" : "text-xl"}`}>
-      <span aria-hidden className="absolute right-full top-[0.08em] pr-[0.04em] text-[1.35em] leading-none text-acento">
-        “
-      </span>
+    <span
+      translate="no"
+      className={`inline-block px-0.5 font-bold tracking-[-0.02em] ${sobreOscuro ? "text-white" : "text-texto"} ${
+        grande ? "text-xl" : "text-lg"
+      }`}
+      style={{
+        background: `linear-gradient(transparent 58%, ${sobreOscuro ? "var(--marca)" : "var(--marca-logo)"} 58% 92%, transparent 92%)`,
+      }}
+    >
       Verbatim
     </span>
   );

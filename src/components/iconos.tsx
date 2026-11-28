@@ -5,7 +5,7 @@ const base = {
   viewBox: "0 0 24 24",
   fill: "none",
   stroke: "currentColor",
-  strokeWidth: 1.6,
+  strokeWidth: 1.5,
   strokeLinecap: "round" as const,
   strokeLinejoin: "round" as const,
   "aria-hidden": true,
@@ -88,5 +88,32 @@ export const IconoFlecha = ({ className }: P) => (
   <svg {...base} className={className}>
     <path d="M5 12h14" />
     <path d="m13 6 6 6-6 6" />
+  </svg>
+);
+export const IconoCarpeta = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+  </svg>
+);
+export const IconoChevron = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+);
+export const IconoMenu = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </svg>
+);
+export const IconoDocumento = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+    <path d="M14 3v5h5M9 13h6M9 17h6" />
+  </svg>
+);
+export const IconoCampana = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z" />
+    <path d="M10 21h4" />
   </svg>
 );

@@ -1,45 +1,46 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { DatoVerificado } from "@/motor/tipos";
 import { urlDocumento } from "../archivos";
-import { sinCita, type Fila, type Seccion } from "../extraccion";
-import { IconoCheck, IconoInfo, IconoLapiz, IconoOjo, IconoSello, IconoX } from "../iconos";
+import { banderaDe } from "../banderas";
+import type { Seccion } from "../extraccion";
 import { fechasLegibles } from "../formato";
-import { Fuente } from "./fuente";
-
-export const VERIFICACION = {
-  verificado: { texto: "Cita verificada", cls: "text-exito", Icono: IconoSello },
-  verificacion_visual: { texto: "Cotejar en escaneo", cls: "text-aviso", Icono: IconoOjo },
-  no_encontrado: { texto: "No encontrado", cls: "text-texto-3", Icono: IconoInfo },
-  cita_no_coincide: { texto: "Cita no coincide", cls: "text-error", Icono: IconoX },
-  sin_cita: { texto: "Sin cita", cls: "text-texto-3", Icono: IconoInfo },
-} as const;
+import { IconoCheck, IconoLapiz } from "../iconos";
+import { ChipFuente } from "./fuente";
+import { ESTADOS, estadoDe, idFila, type FilaDato } from "./modelo";
 
 const ROMANOS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV"];
+
+/** Columnas de la tabla: solo cuando el ancho disponible alcanza; si no, cada dato es una tarjeta. */
+const COLUMNAS = "@2xl:grid @2xl:grid-cols-[7rem_minmax(0,1fr)_9rem_6rem] @2xl:gap-x-4";
 
 type Props = {
   seccion: Seccion;
   numero: number;
   slug: string | undefined;
+  documentos: string[];
   correcciones: Record<string, string>;
   aceptados: Set<string>;
+  seleccionFila: string | null;
+  editandoId: string | null;
   onCorregir: (ruta: string, valor: string, original: string | null) => void;
   onAceptar: (ruta: string) => void;
+  onEditar: (ruta: string | null) => void;
+  onAbrir: (fila: FilaDato) => void;
 };
 
-export function TablaSeccion({ seccion, numero, slug, correcciones, aceptados, onCorregir, onAceptar }: Props) {
+export function TablaSeccion({ seccion, numero, ...resto }: Props) {
+  const { slug, documentos, correcciones, aceptados, seleccionFila, editandoId, onCorregir, onAceptar, onEditar, onAbrir } = resto;
   const datos = seccion.filas.filter((f) => f.tipo === "dato");
   const hechos = datos.filter((f) => aceptados.has(f.id)).length;
-  const idTitulo = `seccion-${seccion.id}`;
+  const idTitulo = `titulo-seccion-${seccion.id}`;
   const romano = ROMANOS[numero - 1] ?? String(numero);
 
   return (
-    <section aria-labelledby={idTitulo} className="scroll-mt-4">
-      <div className="flex items-baseline justify-between gap-4 border-b border-linea pb-2">
-        <h2 id={idTitulo} className="serif text-xl font-medium">
-          <span className="mr-3 font-normal text-texto-3">{romano}.</span>
-          {seccion.titulo}
+    <section id={`seccion-${seccion.id}`} aria-labelledby={idTitulo} className="scroll-mt-20 xl:scroll-mt-6">
+      <div className="flex items-baseline justify-between gap-4 pb-3">
+        <h2 id={idTitulo} className="text-base font-semibold tracking-[-0.01em]">
+          {romano}. {seccion.titulo}
         </h2>
         {datos.length > 0 && (
           <span className="shrink-0 text-sm tabular-nums text-texto-3">
@@ -47,128 +48,113 @@ export function TablaSeccion({ seccion, numero, slug, correcciones, aceptados, o
           </span>
         )}
       </div>
-      <table className="w-full table-fixed text-sm max-lg:block">
-        <caption className="sr-only">{seccion.titulo}</caption>
-        <thead className="max-lg:sr-only">
-          <tr className="text-left text-texto-3">
-            {[
-              ["Campo", "w-[18%] pl-1"],
-              ["Dato y cita textual", ""],
-              ["Verificación", "w-44"],
-              ["Revisión", "w-32 pr-1"],
-            ].map(([titulo, ancho]) => (
-              <th key={titulo} scope="col" className={`versalitas px-3 pb-2 pt-3 text-sm ${ancho}`}>
-                {titulo}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="max-lg:block">
+      <div role="table" aria-label={seccion.titulo} className="@2xl:border-b @2xl:border-borde">
+        <div role="rowgroup" className="hidden @2xl:block">
+          <div role="row" className={`${COLUMNAS} border-y border-borde bg-hundido px-3 py-2 text-xs font-medium text-texto-3`}>
+            <span role="columnheader">Campo</span>
+            <span role="columnheader">Dato y cita textual</span>
+            <span role="columnheader">Verificación</span>
+            <span role="columnheader">
+              <span className="sr-only">Acción</span>
+            </span>
+          </div>
+        </div>
+        <div role="rowgroup">
           {seccion.filas.map((f) =>
             f.tipo === "dato" ? (
-              <FilaDato
+              <Dato
                 key={f.id}
                 fila={f}
                 slug={slug}
+                documentos={documentos}
                 correccion={correcciones[f.id]}
                 aceptado={aceptados.has(f.id)}
+                seleccionada={seleccionFila === f.id}
+                editando={editandoId === f.id}
                 onCorregir={onCorregir}
                 onAceptar={onAceptar}
+                onEditar={onEditar}
+                onAbrir={onAbrir}
               />
             ) : f.tipo === "grupo" ? (
-              <tr key={f.id} className="max-lg:block">
-                <th
-                  scope="colgroup"
-                  colSpan={4}
-                  className="serif break-words border-t border-borde px-1 pb-1 pt-6 text-left text-lg font-medium italic max-lg:block"
-                >
+              <div key={f.id} role="row" className="pb-2 pt-5 @2xl:px-3">
+                <h3 role="columnheader" className="break-words text-sm font-semibold">
                   {f.titulo}
-                  {f.detalle && <span className="ml-2 font-normal not-italic text-texto-2">{f.detalle}</span>}
-                </th>
-              </tr>
+                  {f.detalle && <span className="ml-2 font-normal text-texto-2">{f.detalle}</span>}
+                </h3>
+              </div>
             ) : (
-              <tr key={f.id} className="max-lg:block">
-                <td colSpan={4} className="border-t border-borde px-1 py-4 text-texto-3 max-lg:block">
-                  {f.texto}
-                </td>
-              </tr>
+              <div key={f.id} role="row" className="py-3 text-sm text-texto-3 @2xl:px-3">
+                <span role="cell">{f.texto}</span>
+              </div>
             ),
           )}
-        </tbody>
-      </table>
+        </div>
+      </div>
     </section>
   );
 }
 
-function FilaDato({
+function Dato({
   fila,
   slug,
+  documentos,
   correccion,
   aceptado,
+  seleccionada,
+  editando,
   onCorregir,
   onAceptar,
+  onEditar,
+  onAbrir,
 }: {
-  fila: Extract<Fila, { tipo: "dato" }>;
+  fila: FilaDato;
   slug: string | undefined;
+  documentos: string[];
   correccion: string | undefined;
   aceptado: boolean;
+  seleccionada: boolean;
+  editando: boolean;
   onCorregir: Props["onCorregir"];
   onAceptar: Props["onAceptar"];
+  onEditar: Props["onEditar"];
+  onAbrir: Props["onAbrir"];
 }) {
-  const dato: DatoVerificado = fila.dato;
+  const dato = fila.dato;
   const editado = correccion !== undefined;
-  const sinRespaldo = dato.verificacion === "cita_no_coincide";
-  const v = VERIFICACION[sinCita(dato) ? "sin_cita" : dato.verificacion];
+  const estado = estadoDe(dato);
+  const noCoincide = estado === "no_coincide";
+  const v = ESTADOS[estado];
   const mostrado = editado ? correccion : (dato.valor ?? "");
   const nombre = fila.contexto ? `${fila.etiqueta}, ${fila.contexto}` : fila.etiqueta;
-  const [editando, setEditando] = useState(false);
-  const [borrador, setBorrador] = useState("");
-  const cancelado = useRef(false);
   const volver = useRef(false);
+  const [citaAbierta, setCitaAbierta] = useState(false);
 
-  function terminar() {
-    setEditando(false);
-    if (!cancelado.current) onCorregir(fila.id, borrador, dato.valor);
-  }
-
+  const fondo = seleccionada ? "bg-acento-suave" : aceptado ? "bg-exito-suave" : "bg-superficie @2xl:bg-transparent";
   return (
-    <tr
-      className={`border-t border-borde align-top transition-colors duration-200 max-lg:grid max-lg:grid-cols-[minmax(0,1fr)_auto] max-lg:gap-x-4 max-lg:py-3 ${
-        aceptado ? "bg-exito-suave/70" : ""
+    <div
+      id={idFila(fila.id)}
+      role="row"
+      data-estado={estado}
+      className={`mb-3 flex scroll-mt-24 flex-col gap-3 rounded-lg border p-4 transition-colors duration-150 @2xl:mb-0 @2xl:items-start @2xl:gap-y-0 @2xl:rounded-none @2xl:border-0 @2xl:border-b @2xl:px-3 @2xl:py-4 @2xl:last:border-b-0 ${COLUMNAS} ${fondo} ${
+        seleccionada ? "border-texto outline-[1.5px] outline-texto @2xl:outline-offset-[-1.5px]" : "border-borde"
       }`}
     >
-      <th
-        scope="row"
-        className="break-words py-4 pl-1 pr-3 text-left font-normal text-texto-2 max-lg:col-span-2 max-lg:block max-lg:p-0 max-lg:text-sm"
-      >
+      <div role="rowheader" className="break-words text-sm text-texto-2 @2xl:pt-0.5">
         {fila.etiqueta}
-      </th>
-      <td className="px-3 py-2.5 max-lg:col-span-2 max-lg:block max-lg:px-0 max-lg:py-1">
+      </div>
+
+      <div role="cell" className="min-w-0">
         {editando ? (
-          <>
-            <textarea
-              autoFocus
-              aria-label={`Corregir ${nombre}`}
-              value={borrador}
-              onChange={(e) => setBorrador(e.target.value)}
-              onFocus={(e) => e.currentTarget.select()}
-              onBlur={terminar}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  volver.current = true;
-                  e.currentTarget.blur();
-                } else if (e.key === "Escape") {
-                  cancelado.current = true;
-                  volver.current = true;
-                  e.currentTarget.blur();
-                }
-              }}
-              rows={Math.min(8, Math.max(2, Math.ceil(borrador.length / 40)))}
-              className="serif w-full rounded-md border border-acento px-2 py-1 text-lg"
-            />
-            <p className="mt-1 text-xs text-texto-3">Enter guarda la corrección · Esc la descarta</p>
-          </>
+          <Editor
+            nombre={nombre}
+            inicial={mostrado}
+            onTerminar={(valor, foco) => {
+              volver.current = foco;
+              onEditar(null);
+              if (valor !== null) onCorregir(fila.id, valor, dato.valor);
+            }}
+          />
         ) : (
           <button
             type="button"
@@ -178,79 +164,161 @@ function FilaDato({
                 el.focus();
               }
             }}
-            onClick={() => {
-              cancelado.current = false;
-              setBorrador(mostrado);
-              setEditando(true);
-            }}
-            aria-label={`Corregir ${nombre}: ${mostrado || "sin valor"}${sinRespaldo && !editado ? " (sin respaldo)" : ""}`}
-            className="group -mx-2 flex min-h-10 w-[calc(100%+1rem)] items-start gap-2 rounded-md px-2 py-1.5 text-left transition-colors duration-150 hover:bg-hundido/70"
+            onClick={() => onEditar(fila.id)}
+            aria-label={`Corregir ${nombre}: ${mostrado || "sin valor"}${noCoincide && !editado ? " (cita no coincide)" : ""}`}
+            className="group -mx-2 flex min-h-11 w-[calc(100%+1rem)] items-start gap-2 rounded-md px-2 py-1 text-left transition-colors duration-150 hover:bg-hundido @2xl:min-h-8"
           >
             <span className="min-w-0 flex-1 break-words">
               {mostrado ? (
                 <span
-                  className={`serif text-lg tabular-nums ${
-                    sinRespaldo && !editado ? "text-texto-3 line-through decoration-error" : "font-medium text-texto"
+                  className={`text-[15px] tabular-nums ${
+                    noCoincide && !editado ? "text-texto-3 line-through decoration-error" : "font-semibold tracking-[-0.01em] text-texto"
                   }`}
                 >
                   {fechasLegibles(mostrado)}
                 </span>
               ) : (
-                <span className="serif text-lg text-texto-3">Sin dato</span>
+                <span className="text-[15px] text-texto-3">Sin dato en el expediente</span>
               )}
               {editado && (
                 <>
-                  <span className="ml-2 inline-block whitespace-nowrap rounded-sm bg-acento-suave px-1.5 align-[0.15em] text-xs font-medium text-acento">
+                  <span className="ml-2 inline-block whitespace-nowrap rounded-sm bg-hundido px-1.5 align-[0.1em] text-xs font-medium text-texto">
                     Corregido
                   </span>
                   {dato.valor && (
-                    <span className="mt-0.5 block text-sm text-texto-3 line-through">{fechasLegibles(dato.valor)}</span>
+                    <span className="mt-0.5 block text-sm font-normal text-texto-3 line-through">{fechasLegibles(dato.valor)}</span>
                   )}
                 </>
               )}
             </span>
-            <IconoLapiz className="mt-1.5 size-4 shrink-0 text-texto-3 opacity-60 transition-opacity duration-150 group-hover:text-acento group-hover:opacity-100 group-focus-visible:opacity-100" />
+            <IconoLapiz className="mt-1 size-4 shrink-0 text-texto-3 opacity-60 transition-opacity duration-150 group-hover:text-texto group-hover:opacity-100 group-focus-visible:opacity-100" />
           </button>
         )}
+
+        {dato.cita ? (
+          <button
+            type="button"
+            aria-expanded={citaAbierta}
+            aria-label={`Cita textual: ${dato.cita}`}
+            onClick={() => setCitaAbierta(!citaAbierta)}
+            className="mt-1 block w-full max-w-[64ch] rounded-sm text-left"
+          >
+            <span
+              className={`block break-words text-[13.5px] leading-[1.6] text-texto-2 ${citaAbierta ? "" : "line-clamp-3"}`}
+            >
+              “
+              {noCoincide ? (
+                <span className="line-through decoration-error">{dato.cita}</span>
+              ) : (
+                <span className={estado === "visual" ? "marca-visual" : estado === "verificado" ? "marca" : ""}>{dato.cita}</span>
+              )}
+              ”
+            </span>
+          </button>
+        ) : estado === "no_encontrado" ? (
+          <p className="mt-1 text-[13.5px] text-texto-3">Ningún documento menciona este dato. Captúralo o déjalo vacío.</p>
+        ) : null}
+
         <div className="mt-1.5">
           {dato.documento ? (
-            <Fuente
+            <ChipFuente
               documento={dato.documento}
               pagina={dato.pagina}
-              cita={dato.cita}
+              color={banderaDe(documentos, dato.documento)}
               url={urlDocumento(slug, dato.documento, dato.pagina)}
-              tachada={sinRespaldo}
+              seleccionada={seleccionada}
+              onAbrir={() => onAbrir(fila)}
             />
-          ) : (
+          ) : estado !== "no_encontrado" ? (
             <span className="folio inline-flex min-h-8 items-center text-texto-3">Sin fuente en el expediente</span>
-          )}
+          ) : null}
         </div>
-      </td>
-      <td className="px-3 py-4 max-lg:flex max-lg:items-center max-lg:p-0">
-        <span className={`inline-flex items-start gap-1.5 text-sm font-medium ${v.cls}`}>
+      </div>
+
+      <div role="cell" className="@2xl:pt-0.5">
+        <span className={`inline-flex items-start gap-1.5 text-[13px] font-medium ${v.cls}`}>
           <v.Icono className="mt-0.5 size-4 shrink-0" />
           {v.texto}
         </span>
-        {sinRespaldo && !editado && (
-          <span className="mt-1 block text-xs text-error max-lg:hidden">El documento no contiene esta frase.</span>
+        {noCoincide && !editado && <span className="mt-1 block text-xs text-error">El documento no contiene esta frase.</span>}
+      </div>
+
+      <div role="cell" className="flex flex-col gap-1.5">
+        {!mostrado && !editando && (
+          <button
+            type="button"
+            onClick={() => onEditar(fila.id)}
+            aria-label={`Capturar ${nombre}`}
+            className="presionable inline-flex h-11 items-center justify-center rounded-md border border-control bg-superficie px-3 text-[13px] font-medium text-texto-2 hover:border-texto hover:text-texto @2xl:h-9"
+          >
+            Capturar
+          </button>
         )}
-      </td>
-      <td className="py-2.5 pl-3 pr-1 max-lg:p-0">
         <button
           type="button"
           aria-pressed={aceptado}
-          aria-label={`Aceptar ${nombre}`}
+          aria-label={`${aceptado ? "Quitar aceptación de" : "Aceptar"} ${nombre}`}
           onClick={() => onAceptar(fila.id)}
-          className={`presionable inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-md border px-3 text-sm font-medium ${
+          className={`presionable inline-flex h-11 items-center justify-center gap-1.5 rounded-md border px-3 text-[13px] font-medium @2xl:h-9 ${
             aceptado
-              ? "border-exito bg-exito text-sobre-exito"
-              : "border-control bg-superficie text-texto-2 hover:border-texto-2 hover:text-texto"
+              ? "border-exito/40 bg-exito-suave text-exito"
+              : "border-control bg-superficie text-texto-2 hover:border-texto hover:text-texto"
           }`}
         >
           {aceptado && <IconoCheck className="size-4" />}
           {aceptado ? "Aceptado" : "Aceptar"}
         </button>
-      </td>
-    </tr>
+      </div>
+    </div>
+  );
+}
+
+/** Editor en línea: Enter guarda, Esc descarta, salir del campo guarda. */
+function Editor({
+  nombre,
+  inicial,
+  onTerminar,
+}: {
+  nombre: string;
+  inicial: string;
+  /** `valor` es null si se descartó; `foco` indica que hay que devolver el foco al valor. */
+  onTerminar: (valor: string | null, foco: boolean) => void;
+}) {
+  const [borrador, setBorrador] = useState(inicial);
+  const cancelado = useRef(false);
+  const foco = useRef(false);
+  const hecho = useRef(false);
+
+  function cerrar() {
+    if (hecho.current) return;
+    hecho.current = true;
+    onTerminar(cancelado.current ? null : borrador, foco.current);
+  }
+
+  return (
+    <>
+      <textarea
+        autoFocus
+        aria-label={`Corregir ${nombre}`}
+        value={borrador}
+        onChange={(e) => setBorrador(e.target.value)}
+        onFocus={(e) => e.currentTarget.select()}
+        onBlur={cerrar}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            foco.current = true;
+            e.currentTarget.blur();
+          } else if (e.key === "Escape") {
+            cancelado.current = true;
+            foco.current = true;
+            e.currentTarget.blur();
+          }
+        }}
+        rows={Math.min(8, Math.max(2, Math.ceil(borrador.length / 40)))}
+        className="w-full rounded-md border border-texto bg-superficie px-2.5 py-1.5 text-[15px] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-enlace"
+      />
+      <p className="mt-1 text-xs text-texto-3">Enter guarda la corrección · Esc la descarta</p>
+    </>
   );
 }

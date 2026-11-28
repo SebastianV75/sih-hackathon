@@ -19,11 +19,16 @@ export function urlDeArchivo(nombre: string): string | null {
   return u;
 }
 
-/** URL para abrir un documento en la página indicada (demo: API; real: archivo local). */
-export function urlDocumento(slug: string | undefined, nombre: string, pagina?: number | null): string | null {
-  const base = slug
+/** URL del documento sin fragmento de página (demo: API; real: archivo local). */
+export function urlDocumentoBase(slug: string | undefined, nombre: string): string | null {
+  return slug
     ? `/api/documento?slug=${encodeURIComponent(slug)}&nombre=${encodeURIComponent(nombre)}`
     : urlDeArchivo(nombre);
+}
+
+/** URL para abrir un documento en la página indicada (demo: API; real: archivo local). */
+export function urlDocumento(slug: string | undefined, nombre: string, pagina?: number | null): string | null {
+  const base = urlDocumentoBase(slug, nombre);
   if (!base) return null;
   return pagina ? `${base}#page=${pagina}` : base;
 }

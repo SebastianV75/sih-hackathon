@@ -53,28 +53,29 @@ function Registro({ datos, t }: { datos: Record<string, unknown>; t: Textos }) {
   );
 }
 
-export function PanelFuentes({ fuentes, t }: { fuentes: unknown; t: Textos }) {
+export function PanelFuentes({ fuentes, t, nivel = 3 }: { fuentes: unknown; t: Textos; nivel?: 2 | 3 }) {
   const entradas = esObjeto(fuentes) ? Object.entries(fuentes) : [];
   const simples = entradas.filter(([, v]) => !v || typeof v !== "object");
   const bloques = entradas.filter(([, v]) => !!v && typeof v === "object");
+  const Titulo = nivel === 2 ? "h2" : "h3";
 
   return (
     <section aria-labelledby="titulo-fuentes">
-      <h2 id="titulo-fuentes" className="serif border-b border-linea pb-2 text-xl font-medium">
-        Registros externos
-      </h2>
-      <p className="mt-2 text-xs text-texto-3">Consultas simuladas para la demostración.</p>
+      <Titulo id="titulo-fuentes" className={nivel === 2 ? "text-base font-semibold tracking-[-0.01em]" : "text-sm font-semibold"}>
+        Fuentes externas (simuladas)
+      </Titulo>
+      <p className="mt-1 text-xs text-texto-3">Consultas simuladas para la demostración.</p>
       {entradas.length === 0 ? (
-        <p className="mt-2 text-sm text-texto-2">
+        <p className="mt-3 text-sm text-texto-2">
           No hay registros para esta consulta. Verifica el dato directamente en la fuente.
         </p>
       ) : (
-        <div className="mt-1 divide-y divide-borde">
+        <div className="mt-3 space-y-2.5">
           {bloques.map(([clave, v]) => {
             const riesgo = t.riesgo.includes(clave);
             return (
-              <div key={clave} className="py-3">
-                <h3 className="mb-1 text-sm font-medium">{t.campo(clave)}</h3>
+              <div key={clave} className="rounded-lg border border-borde bg-superficie p-3.5">
+                <h4 className="mb-1.5 text-[13px] font-semibold">{t.campo(clave)}</h4>
                 {Array.isArray(v) ? (
                   v.length === 0 ? (
                     <p className="flex items-center gap-2 text-sm text-exito">
@@ -100,7 +101,7 @@ export function PanelFuentes({ fuentes, t }: { fuentes: unknown; t: Textos }) {
             );
           })}
           {simples.length > 0 && (
-            <div className="py-3">
+            <div className="rounded-lg border border-borde bg-superficie p-3.5">
               <Registro datos={Object.fromEntries(simples)} t={t} />
             </div>
           )}

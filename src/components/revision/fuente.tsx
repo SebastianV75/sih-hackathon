@@ -1,70 +1,58 @@
 "use client";
 
-import { useState } from "react";
 import { IconoSalida } from "../iconos";
 
 /**
- * Cita textual compuesta como en un documento: la frase exacta del original
- * y, debajo, el folio (documento · página) que abre el PDF en esa página.
+ * Chip de fuente: bandera del documento y "documento · p. N". Abre la página en el panel;
+ * el icono contiguo abre el PDF en una pestaña nueva.
  */
-export function Fuente({
+export function ChipFuente({
   documento,
   pagina,
-  cita,
+  color,
   url,
-  tachada = false,
+  seleccionada = false,
+  onAbrir,
+  nota,
 }: {
   documento: string;
   pagina: number | null;
-  cita: string | null;
+  color: string;
   url: string | null;
-  /** La cita no coincide con el documento: se muestra tachada. */
-  tachada?: boolean;
+  seleccionada?: boolean;
+  onAbrir: () => void;
+  /** Texto adicional, p. ej. "escaneada". */
+  nota?: string;
 }) {
-  const [abierta, setAbierta] = useState(false);
-  const folio = pagina ? `${documento} · p. ${pagina}` : documento;
+  const folio = `${documento}${pagina ? ` · p. ${pagina}` : ""}${nota ? ` · ${nota}` : ""}`;
   const etiqueta = pagina ? `${documento}, página ${pagina}` : documento;
-
   return (
-    <figure className={`min-w-0 ${cita ? "-ms-2" : ""}`}>
-      {cita && (
-        <button
-          type="button"
-          aria-expanded={abierta}
-          aria-label={`Cita textual: ${cita}`}
-          onClick={() => setAbierta(!abierta)}
-          className="group block w-full max-w-[62ch] rounded-sm py-0.5 text-left"
+    <span className="inline-flex max-w-full items-center gap-0.5">
+      <button
+        type="button"
+        onClick={onAbrir}
+        aria-pressed={seleccionada}
+        aria-label={`Ver ${etiqueta} en el panel`}
+        className={`presionable inline-flex min-h-11 min-w-0 items-center gap-2 rounded-md border bg-superficie py-1 pl-2 pr-2.5 text-texto-2 hover:border-control hover:text-texto lg:min-h-8 ${
+          seleccionada ? "border-texto text-texto" : "border-borde"
+        }`}
+      >
+        <i aria-hidden className="bandera" style={{ ["--bandera-color" as string]: color, height: 14, width: 6 }} />
+        <span translate="no" className="folio truncate">
+          {folio}
+        </span>
+      </button>
+      {url ? (
+        <a
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`Abrir ${etiqueta} en una pestaña nueva`}
+          className="presionable grid size-11 shrink-0 place-items-center rounded-md text-texto-3 hover:bg-hundido hover:text-texto lg:size-8"
         >
-          <span
-            className={`colgante serif block break-words text-base italic text-texto-2 group-hover:text-texto ${
-              abierta ? "" : "line-clamp-2"
-            } ${tachada ? "line-through decoration-error" : ""}`}
-          >
-            {cita}”
-          </span>
-        </button>
-      )}
-      <figcaption className={cita ? "mt-0.5 ps-2" : ""}>
-        {url ? (
-          <a
-            href={url}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`Abrir ${etiqueta} en una pestaña nueva`}
-            className="folio inline-flex min-h-8 items-center gap-1.5 break-all text-texto-2 underline decoration-borde underline-offset-4 hover:text-acento hover:decoration-acento"
-          >
-            <span translate="no">{folio}</span>
-            <IconoSalida className="size-3.5 shrink-0" />
-          </a>
-        ) : (
-          <span
-            title="El archivo ya no está disponible en esta sesión"
-            className="folio inline-flex min-h-8 items-center break-all text-texto-3"
-          >
-            {folio}
-          </span>
-        )}
-      </figcaption>
-    </figure>
+          <IconoSalida className="size-4" />
+        </a>
+      ) : null}
+    </span>
   );
 }
