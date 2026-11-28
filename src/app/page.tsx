@@ -7,6 +7,7 @@ import { IconoAlerta } from "@/components/iconos";
 import { Progreso } from "@/components/inicio/progreso";
 import { ZonaArchivos } from "@/components/inicio/zona-archivos";
 import { Marca } from "@/components/marca";
+import { AvisoSesion, Sesion } from "@/components/sesion";
 import type { Demo, Entrada } from "@/motor/tipos";
 
 type InfoPlantilla = {
@@ -88,7 +89,7 @@ export default function Inicio() {
         for (const f of archivos) fd.append("files", f);
         guardarArchivos(archivos);
       }
-      const res = await fetch("/api/consulta", { method: "POST", body: fd }).catch(() => {
+      const res = await fetch(demo ? "/api/consulta?demo=1" : "/api/consulta", { method: "POST", body: fd }).catch(() => {
         throw new Error("No hubo conexión con el servidor. Revisa tu red y vuelve a intentarlo.");
       });
       const json = await res.json().catch(() => null);
@@ -111,9 +112,12 @@ export default function Inicio() {
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:py-12">
       <header>
-        <h1>
-          <Marca grande />
-        </h1>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h1>
+            <Marca grande />
+          </h1>
+          <Sesion />
+        </div>
         <p className="mt-3 text-lg text-texto">Del expediente al documento, con la fuente de cada dato</p>
         <p className="mt-1 text-sm text-texto-2">Sin inventar nada: cada dato con su fuente.</p>
       </header>
@@ -241,6 +245,7 @@ export default function Inicio() {
             >
               Generar documento
             </button>
+            <AvisoSesion />
           </form>
 
           {plantilla.demos.length > 0 && (

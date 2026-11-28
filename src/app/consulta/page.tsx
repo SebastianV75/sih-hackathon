@@ -11,6 +11,7 @@ import { Marca } from "@/components/marca";
 import { BarraCierre } from "@/components/revision/barra-cierre";
 import { PanelAlertas } from "@/components/revision/panel-alertas";
 import { PanelFuentes } from "@/components/revision/panel-fuentes";
+import { Sesion } from "@/components/sesion";
 import { TablaSeccion } from "@/components/revision/tabla-seccion";
 import type { Entrada, ResultadoConsulta } from "@/motor/tipos";
 
@@ -117,12 +118,15 @@ export default function Consulta() {
             <Link href="/" aria-label="Verbatim: iniciar nueva consulta" className="flex min-h-10 items-center rounded-lg">
               <Marca />
             </Link>
-            <Link
-              href="/"
-              className="presionable inline-flex h-10 items-center rounded-lg border border-control px-3 text-sm font-medium text-texto-2 hover:text-texto"
-            >
-              Iniciar nueva consulta
-            </Link>
+            <div className="flex flex-wrap items-center justify-end gap-3">
+              <Link
+                href="/"
+                className="presionable inline-flex h-10 items-center rounded-lg border border-control px-3 text-sm font-medium text-texto-2 hover:text-texto"
+              >
+                Iniciar nueva consulta
+              </Link>
+              <Sesion />
+            </div>
           </div>
           <h1 className="mt-3 break-words text-2xl font-semibold">{principal?.[1] ?? "Revisión del expediente"}</h1>
           <p className="mt-1 flex flex-wrap gap-x-4 text-sm text-texto-2">
