@@ -66,3 +66,6 @@ next-env.d.ts
 
 # Herramientas locales
 .playwright-mcp/
+
+# Claves temporales de Clerk (modo keyless)
+.clerk/

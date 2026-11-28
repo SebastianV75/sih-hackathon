@@ -65,6 +65,14 @@ export const Revision = z.object({
 });
 export type Revision = z.infer<typeof Revision>;
 
+/** Marcas que el servidor agrega al documento; nunca provienen de la petición. */
+export type Sello = {
+  /** Texto destacado en el encabezado de cada página. */
+  encabezado?: string;
+  /** Bloque al final del documento. */
+  lineas: string[];
+};
+
 /**
  * Claves de `Revision.correcciones`: ruta del dato en la extracción, p. ej.
  * "datosGenerales.denominacion", "capitalSocial.accionistas[0].nombre",
@@ -135,7 +143,7 @@ export interface Plantilla<E = unknown, F = unknown> {
     extraccion: E,
   ): Promise<F | null>;
   generarAlertas(ctx: ContextoAlertas<E, F>): Alerta[];
-  generarDocx(resultado: ResultadoConsulta<E, F>, revision: Revision): Promise<Buffer>;
+  generarDocx(resultado: ResultadoConsulta<E, F>, revision: Revision, sello?: Sello): Promise<Buffer>;
   /** Nombre del archivo de descarga; si falta se usa `<id>.docx`. */
   nombreArchivo?(resultado: ResultadoConsulta<E, F>): string;
   demos: Demo[];

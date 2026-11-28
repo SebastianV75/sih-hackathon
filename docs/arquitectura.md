@@ -73,7 +73,7 @@ export interface Plantilla<E = unknown, F = unknown> {
     extraccion: E,
   ): Promise<F | null>;
   generarAlertas(ctx: ContextoAlertas<E, F>): Alerta[];
-  generarDocx(resultado: ResultadoConsulta<E, F>, revision: Revision): Promise<Buffer>;
+  generarDocx(resultado: ResultadoConsulta<E, F>, revision: Revision, sello?: Sello): Promise<Buffer>;
   demos: Demo[];
 }
 ```
@@ -206,7 +206,7 @@ Ejemplo: `verificacion-domicilio`, que se agregó sin tocar `src/motor/`.
 3. **Instrucciones** (`instrucciones.ts`): guía en español, campo por campo, para el modelo.
 4. **Fuentes** (`fuentes.ts`): `consultarFuentes(entradas, extraccion)` devuelve la respuesta simulada (aquí, un JSON en `data/fuentes-domicilio-ficticias.json` buscado por clave normalizada del domicilio) o `null`.
 5. **Alertas** (`alertas.ts`): `generarAlertas(ctx)` con reglas deterministas (faltantes, antigüedad mayor a 3 meses, titular y domicilio distintos de lo declarado, lugar que no es habitación ni local). Terminar con `alertasDeRespaldo(extraccion)` para heredar las alertas de verificación.
-6. **Word** (`docx.ts`): `generarDocx(resultado, revision)` usando las utilidades de `src/motor/docx.ts` (notas al pie con la fuente de cada dato).
+6. **Word** (`docx.ts`): `generarDocx(resultado, revision, sello)` usando las utilidades de `src/motor/docx.ts` (notas al pie con la fuente de cada dato). Pasa `sello` a `empaquetarDocx`: lleva el bloque "Elaborado por" o la marca de demostración que pone el servidor.
 7. **Exportar el objeto** en `index.ts`: `id`, `nombre`, `descripcion`, `entradas`, `esquema`, `esquemaResultado`, `instrucciones`, `resolverEntradas` (opcional; aquí completa el titular con lo extraído), `consultarFuentes`, `generarAlertas`, `generarDocx` y `demos`.
 8. **Registrar** la plantilla en `src/plantillas/index.ts` (`const registro = [dictamenPersonaMoral, verificacionDomicilio]`).
 9. **Demos** (opcional): una carpeta en `expedientes-demo/<slug>/` con los PDF y un `esperado.json` que cumpla el esquema; el `slug` va en `demos`. Los PDF ficticios se generan con scripts en `scripts/`.
