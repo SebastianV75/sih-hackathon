@@ -1,10 +1,10 @@
 {
   "datosGenerales": {
     "denominacion": {
-      "valor": "Grupo Industrial Sierra Alta, S.A. de C.V.",
-      "documento": "acta-constitutiva.pdf",
+      "valor": "Sierra Alta Manufacturas, S.A. de C.V.",
+      "documento": "reforma-estatutos.pdf",
       "pagina": 2,
-      "cita": "Grupo Industrial Sierra Alta, S.A. de C.V."
+      "cita": "Sierra Alta Manufacturas, S.A. de C.V."
     },
     "rfc": {
       "valor": null,
@@ -133,26 +133,12 @@
   },
   "administracion": {
     "tipo": {
-      "valor": "Administrador Único",
-      "documento": "acta-constitutiva.pdf",
-      "pagina": 3,
-      "cita": "Administrador Único"
+      "valor": "Administradora Única",
+      "documento": "reforma-estatutos.pdf",
+      "pagina": 2,
+      "cita": "nueva Administradora Única"
     },
     "integrantes": [
-      {
-        "nombre": {
-          "valor": "Rodrigo Aníbal Ledezma Fierro",
-          "documento": "acta-constitutiva.pdf",
-          "pagina": 3,
-          "cita": "Rodrigo Aníbal Ledezma Fierro"
-        },
-        "cargo": {
-          "valor": "Administrador Único (original; sustituido por la escritura 37,481)",
-          "documento": "acta-constitutiva.pdf",
-          "pagina": 3,
-          "cita": "Administrador Único"
-        }
-      },
       {
         "nombre": {
           "valor": "Gabriela Montserrat Orozco Villa",

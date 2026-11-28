@@ -32,6 +32,7 @@ export async function generarDocx(
   const fechaConsulta = resultado.fuentes?.fechaConsulta ?? resultado.generadoEn.slice(0, 10);
   const c = new Constructor(revision.correcciones ?? {}, fechaConsulta);
   const g = e.datosGenerales;
+  const abogado = revision.abogado?.trim() ?? "";
   const hijos: (Paragraph | Table)[] = [];
 
   hijos.push(
@@ -211,9 +212,9 @@ export async function generarDocx(
     parrafo([t("Observaciones del abogado: ", { bold: true })]),
     parrafo([t(revision.observaciones?.trim() || "Sin observaciones adicionales.")]),
     new Paragraph({ spacing: { before: 600 }, children: [t("______________________________________")] }),
-    parrafo([t("Nombre del abogado: ______________________________")]),
+    parrafo([t(abogado ? `Revisó: ${abogado}` : "Revisó: ______________________________")]),
     parrafo([t("Cédula profesional: ______________________________")]),
-    parrafo([t("Fecha: ______________________________")]),
+    parrafo([t(`Fecha: ${fechaConsulta}`)]),
     new Paragraph({
       spacing: { before: 240 },
       children: [t("Documento generado como borrador; requiere revisión y firma del abogado responsable.", { italics: true, size: 16, color: "777777" })],

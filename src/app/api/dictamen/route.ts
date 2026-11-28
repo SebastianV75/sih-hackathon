@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { slugArchivo } from "@/motor/archivo";
 import { Revision } from "@/motor/tipos";
 import { obtenerPlantilla, PLANTILLA_POR_DEFECTO } from "@/plantillas";
 
@@ -12,13 +13,15 @@ export async function POST(req: Request) {
     }
     const resultado = plantilla.esquemaResultado.parse(body.resultado);
     const revision = Revision.parse(body.revision);
-    const clave = (resultado.entradas.rfc || "legal").replace(/[^A-Za-z0-9]/g, "") || "legal";
+    const nombreSeguro =
+      (plantilla.nombreArchivo?.(resultado) ?? "").replace(/[^A-Za-z0-9._-]/g, "") ||
+      `${slugArchivo(plantilla.id) || "documento"}.docx`;
     const buf = await plantilla.generarDocx(resultado, revision);
     return new NextResponse(new Uint8Array(buf), {
       headers: {
         "Content-Type":
           "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "Content-Disposition": `attachment; filename="dictamen-${clave}.docx"`,
+        "Content-Disposition": `attachment; filename="${nombreSeguro}"`,
       },
     });
   } catch (e) {

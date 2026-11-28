@@ -58,6 +58,8 @@ export type EstatusDictamen = Estatus;
 /** Revisión del abogado: estatus, observaciones y correcciones por campo. */
 export const Revision = z.object({
   estatus: Estatus,
+  /** Nombre del abogado que revisó; aparece en la firma del Word. */
+  abogado: z.string().trim().max(120).optional(),
   observaciones: z.string().default(""),
   correcciones: z.record(z.string(), z.string()).default({}),
 });
@@ -103,6 +105,8 @@ export type ContextoAlertas<E, F> = {
   fuentes: F | null;
   /** Entradas tal como las capturó el usuario (sin completar). */
   entradas: Record<string, string>;
+  /** Fecha y hora del resultado (ISO); la fecha de consulta de las reglas de antigüedad. */
+  generadoEn?: string;
 };
 
 /**
@@ -132,5 +136,7 @@ export interface Plantilla<E = unknown, F = unknown> {
   ): Promise<F | null>;
   generarAlertas(ctx: ContextoAlertas<E, F>): Alerta[];
   generarDocx(resultado: ResultadoConsulta<E, F>, revision: Revision): Promise<Buffer>;
+  /** Nombre del archivo de descarga; si falta se usa `<id>.docx`. */
+  nombreArchivo?(resultado: ResultadoConsulta<E, F>): string;
   demos: Demo[];
 }

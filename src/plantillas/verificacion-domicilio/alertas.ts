@@ -19,10 +19,11 @@ function fechaLimite(fechaConsulta: string): string {
 export function generarAlertas(
   ctx: ContextoAlertas<ExtraccionVerificada, FuentesDomicilio>,
 ): Alerta[] {
-  const { extraccion: e, fuentes, entradas } = ctx;
+  const { extraccion: e, fuentes, entradas, generadoEn } = ctx;
   const out: Alerta[] = [];
   const dom = e.domicilio;
-  const hoy = fuentes?.fechaConsulta ?? new Date().toISOString().slice(0, 10);
+  // Fecha de consulta del resultado: la misma con la que se emitió (generadoEn).
+  const hoy = (generadoEn ?? "").slice(0, 10) || fuentes?.fechaConsulta || new Date().toISOString().slice(0, 10);
 
   // 1. Faltantes
   const requeridos: [string, DatoVerificado, Alerta["nivel"]][] = [
