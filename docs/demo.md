@@ -2,7 +2,7 @@
 
 Todo corre en modo demo, sin claves. Las alertas y conteos de abajo salen de ejecutar cada demo por la API el 2026-11-28; las salidas completas están en [ejemplos/](ejemplos/). Los PDF de los demos están en `expedientes-demo/`.
 
-La interfaz que se muestra es la del PR #3 (en revisión). Si no está integrada, el mismo recorrido se hace con la API (ver [ejemplos/README.md](ejemplos/README.md)).
+La interfaz que se muestra está integrada en `main` (PR #3). El mismo recorrido también se hace con la API (ver [ejemplos/README.md](ejemplos/README.md)).
 
 ## Mensaje de apertura (20 s)
 
@@ -14,7 +14,7 @@ Abrir la plantilla **Dictamen Legal de Persona Moral** y elegir el demo **Empres
 
 Qué mostrar:
 
-1. Contadores: 27 datos verificados, 5 de verificación visual, 4 no encontrados.
+1. Contadores: 25 datos verificados, 5 de verificación visual, 4 no encontrados.
 2. Pasar el cursor sobre una fuente: aparece la cita literal con `documento · p. N`. Clic: abre el PDF en esa página.
 3. Alertas que aparecen (6):
    - **Alta**: la denominación vigente según el expediente ("Sierra Alta Manufacturas, S.A. de C.V.") no coincide con la inscrita en SIGER simulado ("Grupo Industrial Sierra Alta, S.A. de C.V."): posible reforma no inscrita.
@@ -28,7 +28,7 @@ Qué mostrar:
 ## 2. Corrección y Word (45 s)
 
 1. Corregir un valor en la tabla (Enter guarda).
-2. Elegir el estatus **Procedente con observaciones** y escribir una observación.
+2. Elegir el estatus **Procedente con observaciones**, escribir el nombre del abogado y una observación (el nombre aparece en la firma del Word).
 3. Descargar el Word y abrirlo: texto editable, cada dato con su fuente en notas al pie. Ejemplo generado: [ejemplos/dictamen-empresa-con-problemas.docx](ejemplos/dictamen-empresa-con-problemas.docx).
 
 ## 3. Contraste: empresa limpia (20 s): `empresa-limpia`
