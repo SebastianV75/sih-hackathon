@@ -140,6 +140,10 @@ export async function extraer(
 
   const noPdf = archivos.find((a) => !/\.pdf$/i.test(a.nombre) && !/pdf$/i.test(a.tipo));
   if (noPdf) throw new ErrorModelo(`Solo se admiten archivos PDF: "${noPdf.nombre}" no lo es.`, 400);
+  const danado = archivos.find((a) => a.datos.subarray(0, 1024).indexOf("%PDF-") === -1);
+  if (danado) {
+    throw new ErrorModelo(`"${danado.nombre}" no es un PDF válido o está dañado. Súbelo de nuevo en formato PDF.`, 400);
+  }
   const megas = archivos.reduce((t, a) => t + a.datos.length, 0) / (1024 * 1024);
   if (megas > config.maxMB) {
     throw new ErrorModelo(`Los documentos suman más de ${config.maxMB} MB. Sube menos o comprímelos.`, 413);
