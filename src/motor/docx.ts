@@ -1,0 +1,175 @@
+import {
+  AlignmentType,
+  BorderStyle,
+  Document,
+  FootnoteReferenceRun,
+  Footer,
+  Header,
+  HeadingLevel,
+  Packer,
+  PageNumber,
+  Paragraph,
+  ShadingType,
+  Table,
+  TableCell,
+  TableRow,
+  TextRun,
+  WidthType,
+  type ParagraphChild,
+} from "docx";
+import type { DatoVerificado } from "./tipos";
+
+export type { ParagraphChild };
+export { AlignmentType, Paragraph, Table };
+
+export const NO_ENCONTRADO = "No encontrado en el expediente";
+export const FUENTE = "Calibri";
+
+type Footnotes = Record<number, { children: Paragraph[] }>;
+
+/**
+ * Construye los runs de cada dato con su nota al pie (fuente, página, cita y
+ * fecha de consulta), aplica las correcciones del revisor por ruta y marca los
+ * datos no encontrados o por verificar visualmente.
+ */
+export class Constructor {
+  footnotes: Footnotes = {};
+  private n = 0;
+  constructor(
+    private correcciones: Record<string, string>,
+    private fechaConsulta: string,
+  ) {}
+
+  private nota(texto: string): FootnoteReferenceRun {
+    this.n += 1;
+    this.footnotes[this.n] = {
+      children: [new Paragraph({ children: [new TextRun({ text: texto, size: 16, font: FUENTE })] })],
+    };
+    return new FootnoteReferenceRun(this.n);
+  }
+
+  /** Dato extraído como runs de texto con nota al pie de la fuente. */
+  dato(ruta: string, d: DatoVerificado, opciones: { valorSinCita?: boolean } = {}): ParagraphChild[] {
+    const corr = this.correcciones[ruta];
+    if (corr !== undefined && corr.trim() !== "") {
+      const orig =
+        d.valor !== null && d.verificacion !== "cita_no_coincide" ? d.valor : NO_ENCONTRADO;
+      return [
+        new TextRun({ text: corr, font: FUENTE }),
+        this.nota(`Corregido por el abogado revisor. Valor del expediente: ${orig}.`),
+      ];
+    }
+    if (d.valor === null) return [new TextRun({ text: NO_ENCONTRADO, italics: true, color: "9A3412", font: FUENTE })];
+    if (d.verificacion === "cita_no_coincide") {
+      return [
+        new TextRun({ text: NO_ENCONTRADO, italics: true, color: "9A3412", font: FUENTE }),
+        this.nota(
+          `El dato extraído no pudo respaldarse con el texto de ${d.documento ?? "el documento"}${d.pagina ? `, p. ${d.pagina}` : ""}; fecha de consulta ${this.fechaConsulta}.`,
+        ),
+      ];
+    }
+    if (d.verificacion === "no_encontrado" || !d.documento || !d.cita) {
+      if (opciones.valorSinCita) return [new TextRun({ text: d.valor, font: FUENTE })];
+      return [new TextRun({ text: NO_ENCONTRADO, italics: true, color: "9A3412", font: FUENTE })];
+    }
+    const runs: ParagraphChild[] = [new TextRun({ text: d.valor, font: FUENTE })];
+    if (d.verificacion === "verificacion_visual") {
+      runs.push(new TextRun({ text: " (verificar contra documento escaneado)", italics: true, color: "B45309", size: 18, font: FUENTE }));
+    }
+    runs.push(
+      this.nota(
+        `Fuente: ${d.documento}, p. ${d.pagina ?? "s/n"} — «${d.cita}» — fecha de consulta ${this.fechaConsulta}`,
+      ),
+    );
+    return runs;
+  }
+}
+
+export const t = (
+  text: string,
+  o: { bold?: boolean; italics?: boolean; size?: number; color?: string } = {},
+) => new TextRun({ text, font: FUENTE, ...o });
+
+export const h1 = (text: string) =>
+  new Paragraph({
+    heading: HeadingLevel.HEADING_1,
+    spacing: { before: 320, after: 120 },
+    children: [new TextRun({ text, font: FUENTE, bold: true, size: 28, color: "1F3A5F" })],
+  });
+
+export const parrafo = (children: ParagraphChild[]) =>
+  new Paragraph({ spacing: { after: 80 }, children });
+
+export const campo = (etiqueta: string, valor: ParagraphChild[]) =>
+  parrafo([t(`${etiqueta}: `, { bold: true }), ...valor]);
+
+const borde = { style: BorderStyle.SINGLE, size: 4, color: "BFBFBF" };
+const bordes = { top: borde, bottom: borde, left: borde, right: borde };
+
+function celda(children: ParagraphChild[], opts: { cabecera?: boolean; ancho?: number } = {}) {
+  return new TableCell({
+    borders: bordes,
+    margins: { top: 60, bottom: 60, left: 100, right: 100 },
+    width: opts.ancho ? { size: opts.ancho, type: WidthType.PERCENTAGE } : undefined,
+    shading: opts.cabecera ? { type: ShadingType.CLEAR, fill: "E8EEF6", color: "auto" } : undefined,
+    children: [new Paragraph({ children })],
+  });
+}
+
+export function tabla(cabeceras: string[], filas: ParagraphChild[][][]) {
+  return new Table({
+    width: { size: 100, type: WidthType.PERCENTAGE },
+    rows: [
+      new TableRow({
+        tableHeader: true,
+        children: cabeceras.map((c) => celda([t(c, { bold: true, size: 18 })], { cabecera: true })),
+      }),
+      ...filas.map((f) => new TableRow({ children: f.map((c) => celda(c)) })),
+    ],
+  });
+}
+
+export const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+
+/** Ensambla el documento Word con encabezado, pie con paginación y notas al pie. */
+export async function empaquetarDocx(opciones: {
+  titulo: string;
+  encabezado: string;
+  hijos: (Paragraph | Table)[];
+  footnotes: Footnotes;
+}): Promise<Buffer> {
+  const doc = new Document({
+    creator: "Socius",
+    title: opciones.titulo,
+    styles: { default: { document: { run: { font: FUENTE, size: 21 } } } },
+    footnotes: opciones.footnotes,
+    sections: [
+      {
+        headers: {
+          default: new Header({
+            children: [
+              new Paragraph({
+                alignment: AlignmentType.RIGHT,
+                children: [t(opciones.encabezado, { size: 16, color: "777777", italics: true })],
+              }),
+            ],
+          }),
+        },
+        footers: {
+          default: new Footer({
+            children: [
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                children: [
+                  new TextRun({ children: ["Página ", PageNumber.CURRENT, " de ", PageNumber.TOTAL_PAGES], size: 16, font: FUENTE }),
+                ],
+              }),
+            ],
+          }),
+        },
+        children: opciones.hijos,
+      },
+    ],
+  });
+  return Packer.toBuffer(doc);
+}
