@@ -9,6 +9,7 @@ import { ZonaArchivos } from "@/components/inicio/zona-archivos";
 import { LIMITE_ENVIO_BYTES, LIMITE_ENVIO_TEXTO } from "@/components/limite";
 import { Marca } from "@/components/marca";
 import { Muestra } from "@/components/inicio/muestra";
+import { AvisoSesion, Sesion } from "@/components/sesion";
 import type { Demo, Entrada } from "@/motor/tipos";
 
 type InfoPlantilla = {
@@ -102,7 +103,7 @@ export default function Inicio() {
         for (const f of archivos) fd.append("files", f);
         guardarArchivos(archivos);
       }
-      const res = await fetch("/api/consulta", { method: "POST", body: fd }).catch(() => {
+      const res = await fetch(demo ? "/api/consulta?demo=1" : "/api/consulta", { method: "POST", body: fd }).catch(() => {
         throw new Error("No hay conexión con el servidor. Revisa tu red y vuelve a intentarlo.");
       });
       if (res.status === 413) {
@@ -131,7 +132,10 @@ export default function Inicio() {
       <header>
         <div className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-4 px-4 py-4 sm:px-8">
           <Marca grande />
-          <p className="hidden text-sm text-texto-3 sm:block">Revisión documental con fuente verificable</p>
+          <div className="flex min-w-0 items-center gap-5">
+            <p className="hidden text-sm text-texto-3 md:block">Revisión documental con fuente verificable</p>
+            <Sesion />
+          </div>
         </div>
       </header>
       <main className="flex flex-1 flex-col">
@@ -306,6 +310,7 @@ export default function Inicio() {
                         </button>
                         <p className="text-sm text-texto-3">Tarda de 30 a 90 segundos según el número de páginas.</p>
                       </div>
+                      <AvisoSesion />
                     </form>
 
                     {plantilla.demos.length > 0 && (

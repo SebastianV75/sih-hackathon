@@ -12,7 +12,7 @@ import {
   t,
   tabla,
 } from "@/motor/docx";
-import type { DatoVerificado, Estatus, Revision, ResultadoConsulta } from "@/motor/tipos";
+import type { DatoVerificado, Estatus, Revision, ResultadoConsulta, Sello } from "@/motor/tipos";
 import type { ExtraccionVerificada, FuentesExternas } from "./esquema";
 
 const ESTATUS: Record<Estatus, string> = {
@@ -25,6 +25,7 @@ const ESTATUS: Record<Estatus, string> = {
 export async function generarDocx(
   resultado: ResultadoConsulta<ExtraccionVerificada, FuentesExternas>,
   revision: Revision,
+  sello?: Sello,
 ): Promise<Buffer> {
   const e = resultado.extraccion;
   const razonSocial = resultado.entradas.razonSocial ?? "";
@@ -226,5 +227,6 @@ export async function generarDocx(
     encabezado: "Verbatim — borrador para revisión del abogado",
     hijos,
     footnotes: c.footnotes,
+    sello,
   });
 }

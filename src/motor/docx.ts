@@ -17,7 +17,7 @@ import {
   WidthType,
   type ParagraphChild,
 } from "docx";
-import type { DatoVerificado } from "./tipos";
+import type { DatoVerificado, Sello } from "./tipos";
 
 export type { ParagraphChild };
 export { AlignmentType, Paragraph, Table };
@@ -137,7 +137,9 @@ export async function empaquetarDocx(opciones: {
   encabezado: string;
   hijos: (Paragraph | Table)[];
   footnotes: Footnotes;
+  sello?: Sello;
 }): Promise<Buffer> {
+  const { sello } = opciones;
   const doc = new Document({
     creator: "Verbatim",
     title: opciones.titulo,
@@ -148,6 +150,14 @@ export async function empaquetarDocx(opciones: {
         headers: {
           default: new Header({
             children: [
+              ...(sello?.encabezado
+                ? [
+                    new Paragraph({
+                      alignment: AlignmentType.CENTER,
+                      children: [t(sello.encabezado, { bold: true, size: 24, color: "9A3412" })],
+                    }),
+                  ]
+                : []),
               new Paragraph({
                 alignment: AlignmentType.RIGHT,
                 children: [t(opciones.encabezado, { size: 16, color: "777777", italics: true })],
@@ -167,7 +177,16 @@ export async function empaquetarDocx(opciones: {
             ],
           }),
         },
-        children: opciones.hijos,
+        children: [
+          ...opciones.hijos,
+          ...(sello?.lineas ?? []).map(
+            (linea, i) =>
+              new Paragraph({
+                spacing: { before: i === 0 ? 240 : 0 },
+                children: [t(linea, { size: 18, color: "555555" })],
+              }),
+          ),
+        ],
       },
     ],
   });

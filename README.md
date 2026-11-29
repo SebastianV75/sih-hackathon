@@ -5,11 +5,11 @@
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
 ![Next.js](https://img.shields.io/badge/Next.js-16-black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6)
-![Modo demo sin claves](https://img.shields.io/badge/modo%20demo-sin%20claves-2ea44f)
+![Modo demo sin cuenta](https://img.shields.io/badge/modo%20demo-sin%20cuenta-2ea44f)
 
 Verbatim llena cualquier formato a partir de un expediente de documentos (PDF, incluso escaneados) y deja cada dato con su fuente: documento, página y la cita textual exacta. El código comprueba que esa cita exista en el PDF. Si no existe, el dato no se da por bueno.
 
-**[Probar la demo en vivo](https://sih-hackathon-iota.vercel.app)**: cinco expedientes de ejemplo, sin registro ni claves. Genera el Word y la vista de revisión.
+**[Probar la demo en vivo](https://verbatim-app-ten.vercel.app)**: cinco expedientes de ejemplo, sin registro. Genera el Word y la vista de revisión.
 
 ## El problema
 
@@ -83,14 +83,15 @@ Requiere Node.js 20 o superior.
 git clone https://github.com/SebastianV75/verbatim.git
 cd verbatim
 npm ci
+cp .env.example .env.local   # completa las dos claves de Clerk
 npm run dev
 ```
 
-Abrir http://localhost:3000.
+La aplicación necesita las claves de Clerk para arrancar, también en modo demo (ver [Autenticación con Clerk](#autenticación-con-clerk)). Abrir http://localhost:3000.
 
-**Modo demo (sin clave).** Si no hay ninguna clave de modelo, la aplicación usa los expedientes ficticios de `expedientes-demo/` con su extracción de referencia (`esperado.json`). Verificación de citas, fuentes simuladas, alertas y Word se ejecutan de verdad. No hace llamadas a servicios de pago.
+**Modo demo (sin clave de modelo ni cuenta).** Si no hay ninguna clave de modelo, la aplicación usa los expedientes ficticios de `expedientes-demo/` con su extracción de referencia (`esperado.json`). Verificación de citas, fuentes simuladas, alertas y Word se ejecutan de verdad. No hace llamadas a servicios de pago.
 
-**Modo real.** Copia `.env.example` a `.env.local` y define una clave:
+**Modo real.** Pide sesión y despacho. Define además una clave de modelo en `.env.local`:
 
 ```bash
 ANTHROPIC_API_KEY=...   # proveedor por defecto, modelo claude-opus-5-5
@@ -119,6 +120,38 @@ Con `scripts/probar-extraccion.ts` sobre los tres expedientes del dictamen, con 
 | `empresa-en-lista` | 36/36 |
 
 Costo aproximado: entre US$0.16 y US$0.18 por expediente.
+
+## Autenticación con Clerk
+
+La demo queda abierta sin cuenta. Trabajar con un expediente propio pide sesión.
+
+### Para qué se usa
+
+| Uso | Detalle |
+|---|---|
+| Sesión | Botón «Entrar», menú de usuario y páginas `/entrar` y `/registro` con los componentes de Clerk, con los colores de la aplicación y textos en español. |
+| Despachos | Cada despacho es una organización de Clerk. Toda consulta real se hace dentro de la organización activa, elegida en el selector del encabezado. |
+| Roles | `org:admin` es el socio que emite; `org:member` es el analista. Ambos consultan y revisan; solo el socio descarga el Word de un resultado real. |
+| Cuota | Las consultas reales de cada despacho se cuentan por día (hora del centro de México) en `privateMetadata` de la organización. Al llegar a `LIMITE_CONSULTAS_DIARIAS` (20 por defecto) se responde 429. |
+| Trazabilidad | El Word de un resultado real termina con «Elaborado por», correo, despacho y fecha, leídos de Clerk en el servidor. |
+
+### Qué protege cada capa
+
+- `src/proxy.ts`: rechaza sin sesión los `POST` a `/api/consulta` y `/api/dictamen` que no lleven `?demo=1`. No lee el cuerpo, así que esa marca no concede nada.
+- Las rutas deciden por el campo `demo` del cuerpo. Con `demo`, la consulta usa el expediente ficticio y nunca llama al modelo. Sin `demo`, exigen sesión, despacho y, para exportar, el rol de socio.
+- Al exportar una demo, el servidor descarta el resultado del navegador, lo recalcula desde el expediente ficticio y marca el Word como «DEMOSTRACIÓN». Las correcciones y observaciones del revisor sí se aplican: son texto libre, y la marca es lo que distingue ese documento de uno emitido.
+
+### Límites conocidos
+
+- El contador no es atómico: peticiones simultáneas pueden pasarse del límite.
+- Un intento real cuenta aunque después falle (por ejemplo, un PDF dañado).
+- El resultado de una consulta vive en el navegador. El rol limita quién emite, pero el servidor no firma ni compara ese contenido.
+
+### Configuración
+
+Variables: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` y, opcional, `LIMITE_CONSULTAS_DIARIAS`. Sin las dos primeras la aplicación compila, pero cada petición falla. Para claves de desarrollo, crea una aplicación en el [panel de Clerk](https://dashboard.clerk.com) y cópialas.
+
+En el panel: activar correo y Google como métodos de acceso, y activar Organizations con los roles predeterminados `org:admin` y `org:member`.
 
 ## Agregar una plantilla
 

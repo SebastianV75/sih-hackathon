@@ -9,7 +9,7 @@ import {
   t,
   tabla,
 } from "@/motor/docx";
-import type { DatoVerificado, Estatus, ResultadoConsulta, Revision } from "@/motor/tipos";
+import type { DatoVerificado, Estatus, ResultadoConsulta, Revision, Sello } from "@/motor/tipos";
 import type { ExtraccionVerificada, FuentesDomicilio } from "./esquema";
 
 /** El motor fija los valores de estatus; aquí solo cambian sus etiquetas. */
@@ -29,6 +29,7 @@ const seccion = (texto: string) =>
 export async function generarDocx(
   resultado: ResultadoConsulta<ExtraccionVerificada, FuentesDomicilio>,
   revision: Revision,
+  sello?: Sello,
 ): Promise<Buffer> {
   const e = resultado.extraccion;
   const fechaConsulta = resultado.fuentes?.fechaConsulta ?? resultado.generadoEn.slice(0, 10);
@@ -111,5 +112,6 @@ export async function generarDocx(
     encabezado: "Verbatim — borrador para revisión",
     hijos,
     footnotes: c.footnotes,
+    sello,
   });
 }

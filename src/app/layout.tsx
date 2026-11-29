@@ -1,5 +1,8 @@
+import { esMX } from "@clerk/localizations";
+import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { apariencia } from "@/lib/apariencia";
 import "./globals.css";
 
 // Geist para toda la interfaz; Geist Mono solo para nombres de archivo, páginas, RFC e identificadores.
@@ -21,7 +24,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.VERCEL_PROJECT_PRODUCTION_URL
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : "https://sih-hackathon-iota.vercel.app",
+      : "https://verbatim-app-ten.vercel.app",
   ),
   title: { default: TITULO, template: "%s | Verbatim" },
   description: DESCRIPCION,
@@ -51,7 +54,11 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es-MX" className={`${sans.variable} ${mono.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <ClerkProvider appearance={apariencia} localization={esMX} signInUrl="/entrar" signUpUrl="/registro">
+          {children}
+        </ClerkProvider>
+      </body>
     </html>
   );
 }

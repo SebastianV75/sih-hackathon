@@ -2,7 +2,9 @@
 
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
+import { useAuth } from "@clerk/nextjs";
 import { useRef, useState } from "react";
+import { SIN_DESPACHO, SIN_SESION, SOLO_SOCIO } from "@/lib/mensajes";
 import { Estatus } from "@/motor/tipos";
 import { humanizar } from "../etiquetas";
 import { IconoAlerta, IconoCheck, IconoDescarga, IconoGiro } from "../iconos";
@@ -26,7 +28,7 @@ export function BarraCierre({
   correcciones,
   sinDatos = false,
 }: {
-  resultado: object;
+  resultado: { modo?: string; slug?: string };
   plantilla: string;
   correcciones: Record<string, string>;
   sinDatos?: boolean;
@@ -49,25 +51,41 @@ export function BarraCierre({
     el.style.height = `${Math.min(el.scrollHeight, 84)}px`;
   }
 
+  const demo = resultado.modo === "demo" ? resultado.slug : undefined;
+  // Solo orienta la interfaz: quien decide es /api/dictamen.
+  const { isLoaded, isSignedIn, orgId, has } = useAuth();
+  const bloqueo = demo
+    ? null
+    : !isLoaded
+      ? "Comprobando tu sesión…"
+      : !isSignedIn
+        ? SIN_SESION
+        : !orgId
+          ? SIN_DESPACHO
+          : !has({ role: "org:admin" })
+            ? SOLO_SOCIO
+            : null;
+
   async function descargar() {
-    if (!estatus || sinDatos) return;
+    if (!estatus || sinDatos || bloqueo) return;
     setDescargando(true);
     setMensaje(null);
     try {
-      const res = await fetch("/api/dictamen", {
+      const revision = { estatus, observaciones, correcciones, abogado: abogado.trim() || undefined };
+      const res = await fetch(demo ? "/api/dictamen?demo=1" : "/api/dictamen", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          plantilla,
-          resultado,
-          revision: { estatus, observaciones, correcciones, abogado: abogado.trim() || undefined },
-        }),
+        // En demo basta el nombre del expediente: el servidor recalcula el resultado.
+        body: JSON.stringify(demo ? { plantilla, demo, revision } : { plantilla, resultado, revision }),
       }).catch(() => {
         throw new Error("No hay conexión con el servidor. Revisa tu red y vuelve a descargar.");
       });
       if (!res.ok) {
+        const json = await res.json().catch(() => null);
         throw new Error(
-          `No se pudo generar el documento (código ${res.status}). Inicia una nueva consulta y vuelve a descargarlo.`,
+          res.status === 401 || res.status === 403
+            ? (json?.error ?? SIN_SESION)
+            : `No se pudo generar el documento (código ${res.status}). Inicia una nueva consulta y vuelve a descargarlo.`,
         );
       }
       const nombre = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") ?? "")?.[1];
@@ -89,13 +107,15 @@ export function BarraCierre({
 
   const ayuda = sinDatos
     ? "No hay datos extraídos para generar el documento."
-    : !estatus
+    : bloqueo
+      ? bloqueo
+      : !estatus
       ? "Elige el estatus para habilitar la descarga."
-      : n === 0
-        ? "Sin correcciones al documento."
-        : n === 1
-          ? "Incluye 1 corrección."
-          : `Incluye ${n} correcciones.`;
+        : n === 0
+          ? "Sin correcciones al documento."
+          : n === 1
+            ? "Incluye 1 corrección."
+            : `Incluye ${n} correcciones.`;
 
   return (
     <>
@@ -140,7 +160,7 @@ export function BarraCierre({
             <span title={ayuda} className="block">
               <button
                 type="button"
-                disabled={!estatus || sinDatos || descargando}
+                disabled={!estatus || sinDatos || !!bloqueo || descargando}
                 onClick={descargar}
                 aria-describedby="ayuda-descarga"
                 className="presionable inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-md bg-acento px-5 text-sm font-medium text-sobre-acento shadow-boton hover:bg-acento-fuerte disabled:cursor-not-allowed disabled:bg-relleno disabled:text-texto-3 disabled:shadow-none sm:w-auto xl:h-9"
