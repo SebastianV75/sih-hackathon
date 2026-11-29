@@ -1,4 +1,4 @@
-/** Apariencia de los componentes de Clerk con los tokens de globals.css (incluye el modo oscuro). */
+/** Apariencia de los componentes de Clerk con los tokens de globals.css (solo modo claro). */
 export const apariencia = {
   variables: {
     colorPrimary: "var(--acento)",
