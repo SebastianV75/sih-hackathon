@@ -229,10 +229,10 @@ export default function Consulta() {
         <BarraSuperior secciones={nav} activa={activa ?? nav[0]?.id ?? null} />
         <main id="revision" tabIndex={-1} className="@container min-w-0 flex-1 px-4 pb-16 pt-8 focus:outline-none sm:px-6">
           <header>
-            <div className="hidden justify-end xl:-mt-3 xl:mb-1 xl:flex">
+            <div className="-mt-2 flex items-center justify-between gap-4">
+              <p className="min-w-0 text-[13px] text-texto-3">{nombrePlantilla}</p>
               <Sesion />
             </div>
-            <p className="text-[13px] text-texto-3">{nombrePlantilla}</p>
             <h1 className="mt-1 break-words text-[28px] font-semibold leading-[1.15] tracking-[-0.025em]">
               {principal?.[1] ?? "Revisión del expediente"}
             </h1>
