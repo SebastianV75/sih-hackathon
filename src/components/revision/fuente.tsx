@@ -32,13 +32,13 @@ export function ChipFuente({
         type="button"
         onClick={onAbrir}
         aria-pressed={seleccionada}
-        aria-label={`Ver ${etiqueta} en el panel`}
-        className={`presionable inline-flex min-h-11 min-w-0 items-center gap-2 rounded-md border bg-superficie py-1 pl-2 pr-2.5 text-texto-2 hover:border-control hover:text-texto lg:min-h-8 ${
-          seleccionada ? "border-texto text-texto" : "border-borde"
+        aria-label={`Ver ${folio} en el panel`}
+        className={`presionable inline-flex min-h-11 min-w-0 items-center gap-2 rounded-lg bg-superficie py-1 pl-2 pr-2.5 text-texto-2 ring-1 transition-[box-shadow] hover:ring-control hover:text-texto lg:min-h-8 ${
+          seleccionada ? "ring-[1.5px] ring-texto text-texto" : "ring-borde/60"
         }`}
       >
         <i aria-hidden className="bandera" style={{ ["--bandera-color" as string]: color, height: 14, width: 6 }} />
-        <span translate="no" className="folio truncate">
+        <span translate="no" className="folio truncate" title={folio}>
           {folio}
         </span>
       </button>

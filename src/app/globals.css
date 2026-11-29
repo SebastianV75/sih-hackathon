@@ -25,7 +25,7 @@
   --error-suave: #fdecec;
   --aviso: #a65800;
   --aviso-suave: #fff1dc;
-  --exito: #13804b;
+  --exito: #10773f;
   --exito-suave: #e9f7ef;
   --sobre-exito: #ffffff;
   --seleccion: #fff0a3;
@@ -44,7 +44,9 @@
   --bandera-4: #d6336c;
   --bandera-5: #b8860b;
   --bandera-6: #475569;
-  --sombra-tarjeta: 0 1px 2px rgba(10, 15, 28, 0.06), 0 8px 24px -12px rgba(10, 15, 28, 0.18);
+  --sombra-suave: 0 1px 2px rgba(10, 15, 28, 0.04), 0 2px 8px -2px rgba(10, 15, 28, 0.08);
+  --sombra-tarjeta: 0 1px 3px rgba(10, 15, 28, 0.06), 0 12px 32px -14px rgba(10, 15, 28, 0.22);
+  --sombra-elevada: 0 2px 6px rgba(10, 15, 28, 0.05), 0 24px 48px -16px rgba(10, 15, 28, 0.32);
   --salida: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -87,7 +89,9 @@
     --bandera-4: #f0628f;
     --bandera-5: #d9a93a;
     --bandera-6: #8090a8;
-    --sombra-tarjeta: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+    --sombra-suave: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 8px -2px rgba(0, 0, 0, 0.5);
+    --sombra-tarjeta: 0 1px 3px rgba(0, 0, 0, 0.4), 0 12px 32px -14px rgba(0, 0, 0, 0.6);
+    --sombra-elevada: 0 2px 6px rgba(0, 0, 0, 0.4), 0 24px 48px -16px rgba(0, 0, 0, 0.7);
   }
 }
 
@@ -132,7 +136,9 @@
   --color-bandera-5: var(--bandera-5);
   --color-bandera-6: var(--bandera-6);
 
+  --shadow-suave: var(--sombra-suave);
   --shadow-tarjeta: var(--sombra-tarjeta);
+  --shadow-elevada: var(--sombra-elevada);
 
   --font-sans: var(--font-geist), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;

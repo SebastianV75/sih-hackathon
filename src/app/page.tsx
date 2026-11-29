@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { guardarArchivos } from "@/components/archivos";
 import { IconoAlerta, IconoCheck, IconoFlecha } from "@/components/iconos";
@@ -32,7 +32,7 @@ const EJEMPLOS: Record<string, string> = {
 const AVISO = "flex items-start gap-2 rounded-md bg-error-suave p-3 text-sm text-error";
 const TITULO = "text-xl font-semibold";
 const INPUT_BASE =
-  "mt-1.5 h-10 w-full rounded-md border bg-superficie px-3 text-base transition-colors duration-150 hover:border-texto-3 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-enlace sm:text-sm";
+  "mt-1.5 h-11 w-full rounded-md border bg-superficie px-3 text-base transition-colors duration-150 hover:border-texto-3 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-enlace sm:h-10 sm:text-sm";
 
 export default function Inicio() {
   const router = useRouter();
@@ -45,6 +45,7 @@ export default function Inicio() {
   const [proceso, setProceso] = useState<{ demo: boolean } | null>(null);
   const [error, setError] = useState<{ origen: "formulario" | "demo"; texto: string } | null>(null);
   const [intentado, setIntentado] = useState(false);
+  const refError = useRef<HTMLParagraphElement | null>(null);
 
   useEffect(() => {
     let vigente = true;
@@ -56,6 +57,13 @@ export default function Inicio() {
       vigente = false;
     };
   }, [recarga]);
+
+  // Al fallar el envío, el aviso queda fuera de pantalla en móvil: lo trae a la vista y le da el foco.
+  useEffect(() => {
+    if (!error) return;
+    refError.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+    refError.current?.focus({ preventScroll: true });
+  }, [error]);
 
   const plantilla = plantillas?.find((p) => p.id === idElegido) ?? plantillas?.[0];
 
@@ -195,8 +203,8 @@ export default function Inicio() {
                         return (
                           <label
                             key={p.id}
-                            className={`relative flex cursor-pointer items-start gap-3 rounded-lg border bg-superficie p-4 transition-colors duration-150 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-enlace ${
-                              activa ? "border-[1.5px] border-texto" : "border-borde hover:border-linea"
+                            className={`relative flex cursor-pointer items-start gap-3 rounded-lg bg-superficie p-4 shadow-suave ring-1 transition-[box-shadow] duration-150 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-enlace ${
+                              activa ? "ring-[1.5px] ring-texto shadow-tarjeta" : "ring-borde/50 hover:ring-linea"
                             }`}
                           >
                             <input
@@ -278,7 +286,7 @@ export default function Inicio() {
                     <ZonaArchivos archivos={archivos} onCambio={setArchivos} error={errorArchivos} />
                   </div>
                   {error?.origen === "formulario" && (
-                    <p role="alert" className={`mt-5 ${AVISO}`}>
+                    <p ref={refError} tabIndex={-1} role="alert" className={`mt-5 outline-none ${AVISO}`}>
                       <IconoAlerta className="mt-0.5 size-4 shrink-0" />
                       {error.texto}
                     </p>
@@ -304,7 +312,7 @@ export default function Inicio() {
                       Datos ficticios que se abren al instante, con la revisión completa.
                     </p>
                     {error?.origen === "demo" && (
-                      <p role="alert" className={`mt-4 ${AVISO}`}>
+                      <p ref={refError} tabIndex={-1} role="alert" className={`mt-4 outline-none ${AVISO}`}>
                         <IconoAlerta className="mt-0.5 size-4 shrink-0" />
                         {error.texto}
                       </p>
@@ -315,8 +323,7 @@ export default function Inicio() {
                           <button
                             type="button"
                             onClick={() => enviar(d)}
-                            aria-label={`Abrir la demostración ${d.nombre}`}
-                            className="group grid w-full grid-cols-[minmax(0,1fr)_auto] items-start gap-4 rounded-lg border border-borde bg-superficie p-4 text-left transition-[border-color,transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:border-texto-3 hover:shadow-tarjeta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-enlace"
+                            className="group grid w-full grid-cols-[minmax(0,1fr)_auto] items-start gap-4 rounded-lg bg-superficie p-4 text-left shadow-suave ring-1 ring-borde/50 transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-tarjeta hover:ring-linea focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-enlace"
                           >
                             <span className="min-w-0">
                               <span className="block text-base font-semibold">{d.nombre}</span>

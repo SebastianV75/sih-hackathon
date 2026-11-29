@@ -41,10 +41,10 @@ export function PanelLateral({
           </span>
         </Tabs.Tab>
       </Tabs.List>
-      <Tabs.Panel value="documento" className="min-h-0 flex-1 outline-none">
+      <Tabs.Panel value="documento" className="min-h-0 flex-1 outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-enlace">
         {documento}
       </Tabs.Panel>
-      <Tabs.Panel value="alertas" className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 outline-none">
+      <Tabs.Panel value="alertas" className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-enlace">
         {alertas}
       </Tabs.Panel>
     </Tabs.Root>

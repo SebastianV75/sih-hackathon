@@ -58,6 +58,7 @@ export function PanelFuentes({ fuentes, t, nivel = 3 }: { fuentes: unknown; t: T
   const simples = entradas.filter(([, v]) => !v || typeof v !== "object");
   const bloques = entradas.filter(([, v]) => !!v && typeof v === "object");
   const Titulo = nivel === 2 ? "h2" : "h3";
+  const Sub = nivel === 2 ? "h3" : "h4";
 
   return (
     <section aria-labelledby="titulo-fuentes">
@@ -74,8 +75,8 @@ export function PanelFuentes({ fuentes, t, nivel = 3 }: { fuentes: unknown; t: T
           {bloques.map(([clave, v]) => {
             const riesgo = t.riesgo.includes(clave);
             return (
-              <div key={clave} className="rounded-lg border border-borde bg-superficie p-3.5">
-                <h4 className="mb-1.5 text-[13px] font-semibold">{t.campo(clave)}</h4>
+              <div key={clave} className="rounded-lg bg-superficie p-3.5 shadow-suave ring-1 ring-borde/50">
+                <Sub className="mb-1.5 text-[13px] font-semibold">{t.campo(clave)}</Sub>
                 {Array.isArray(v) ? (
                   v.length === 0 ? (
                     <p className="flex items-center gap-2 text-sm text-exito">
@@ -101,7 +102,7 @@ export function PanelFuentes({ fuentes, t, nivel = 3 }: { fuentes: unknown; t: T
             );
           })}
           {simples.length > 0 && (
-            <div className="rounded-lg border border-borde bg-superficie p-3.5">
+            <div className="rounded-lg bg-superficie p-3.5 shadow-suave ring-1 ring-borde/50">
               <Registro datos={Object.fromEntries(simples)} t={t} />
             </div>
           )}

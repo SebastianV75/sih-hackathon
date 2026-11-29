@@ -33,8 +33,7 @@ export function Medidor({
     <div className="mt-6">
       <ul
         aria-label="Datos del formato, uno por celda"
-        className="grid grid-cols-[repeat(auto-fill,minmax(20px,1fr))] gap-[3px] sm:grid-cols-[repeat(var(--n),minmax(0,1fr))]"
-        style={{ ["--n" as string]: Math.max(datos.length, 1) }}
+        className="grid grid-cols-[repeat(auto-fill,minmax(24px,1fr))] gap-[3px]"
       >
         {datos.map((d) => {
           const ok = aceptados.has(d.fila.id);
@@ -42,6 +41,7 @@ export function Medidor({
             <li key={d.fila.id} className="min-w-0">
               <button
                 type="button"
+                tabIndex={-1}
                 onClick={() => irAFila(d.fila.id)}
                 aria-label={`${d.fila.contexto && d.fila.contexto !== d.fila.etiqueta ? `${d.fila.contexto}: ` : ""}${d.fila.etiqueta}: ${ESTADOS[d.estado].texto}${ok ? ", aceptado" : ""}`}
                 title={`${d.fila.etiqueta} · ${ESTADOS[d.estado].texto}${ok ? " · aceptado" : ""}`}

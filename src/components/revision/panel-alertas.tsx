@@ -59,18 +59,18 @@ export function ListaAlertas({
 
   if (alertas.length === 0) {
     return (
-      <p className="flex items-start gap-2 rounded-lg border border-borde bg-superficie p-4 text-sm text-exito">
+      <p className="flex items-start gap-2 rounded-lg bg-superficie p-4 text-sm text-exito shadow-suave ring-1 ring-borde/50">
         <IconoSello className="mt-0.5 size-4 shrink-0" /> Sin alertas. Revisa los datos y elige el estatus.
       </p>
     );
   }
   const ordenadas = ORDEN.flatMap((n) => alertas.filter((a) => a.nivel === n));
   return (
-    <ol aria-live="polite" className="space-y-2.5">
+    <ol className="space-y-2.5">
       {ordenadas.map((a, i) => {
         const nv = NIVELES[a.nivel as keyof typeof NIVELES] ?? NIVELES.baja;
         return (
-          <li key={i} className="rounded-lg border border-borde bg-superficie p-3.5">
+          <li key={i} className="rounded-lg bg-superficie p-3.5 shadow-suave ring-1 ring-borde/50">
             <p className={`flex items-center gap-1.5 text-xs font-semibold ${nv.color}`}>
               <nv.Icono className="size-4 shrink-0" />
               {nv.titulo}

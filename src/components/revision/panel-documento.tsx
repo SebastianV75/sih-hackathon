@@ -59,7 +59,7 @@ export function PanelDocumento({
             href={abrir}
             target="_blank"
             rel="noreferrer"
-            className="presionable inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-borde bg-superficie px-2.5 text-[13px] font-medium text-texto-2 hover:border-control hover:text-texto"
+            className="presionable inline-flex h-11 shrink-0 items-center gap-1.5 rounded-md border border-borde bg-superficie px-2.5 text-[13px] font-medium text-texto-2 hover:border-control hover:text-texto lg:h-9"
           >
             Abrir PDF
             <IconoSalida className="size-4" />
@@ -78,7 +78,7 @@ export function PanelDocumento({
       </div>
 
       {fila ? (
-        <div className="m-4 mt-3 rounded-lg border border-borde bg-superficie p-4">
+        <div className="m-4 mt-3 rounded-lg bg-superficie p-4 shadow-suave ring-1 ring-borde/50">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-xs text-texto-3">{fila.contexto && fila.contexto !== fila.etiqueta ? `${fila.contexto} · ${fila.etiqueta}` : fila.etiqueta}</p>

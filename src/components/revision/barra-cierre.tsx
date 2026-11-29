@@ -24,10 +24,12 @@ export function BarraCierre({
   resultado,
   plantilla,
   correcciones,
+  sinDatos = false,
 }: {
   resultado: object;
   plantilla: string;
   correcciones: Record<string, string>;
+  sinDatos?: boolean;
 }) {
   const [estatus, setEstatus] = useState<Estatus | null>(null);
   const [observaciones, setObservaciones] = useState("");
@@ -48,7 +50,7 @@ export function BarraCierre({
   }
 
   async function descargar() {
-    if (!estatus) return;
+    if (!estatus || sinDatos) return;
     setDescargando(true);
     setMensaje(null);
     try {
@@ -85,19 +87,21 @@ export function BarraCierre({
     }
   }
 
-  const ayuda = !estatus
-    ? "Elige el estatus para habilitar la descarga."
-    : n === 0
-      ? "Sin correcciones al documento."
-      : n === 1
-        ? "Incluye 1 corrección."
-        : `Incluye ${n} correcciones.`;
+  const ayuda = sinDatos
+    ? "No hay datos extraídos para generar el documento."
+    : !estatus
+      ? "Elige el estatus para habilitar la descarga."
+      : n === 0
+        ? "Sin correcciones al documento."
+        : n === 1
+          ? "Incluye 1 corrección."
+          : `Incluye ${n} correcciones.`;
 
   return (
     <>
       {/* A ≥1280 px la barra va fija y ocupa el ancho de la tabla y el panel: este espacio evita que tape el final. */}
       <div aria-hidden className="mt-auto hidden h-[4.75rem] xl:block" />
-      <div className="z-20 mt-auto border-t border-borde bg-fondo pb-[env(safe-area-inset-bottom)] lg:sticky lg:bottom-0 lg:shadow-[0_-8px_20px_-14px_rgba(10,15,28,0.28)] xl:fixed xl:bottom-0 xl:left-[15.5rem] xl:right-0 xl:mt-0 xl:h-[4.75rem] xl:pb-0">
+      <section aria-label="Decisión del documento" className="z-20 mt-auto border-t border-borde bg-fondo pb-[env(safe-area-inset-bottom)] lg:sticky lg:bottom-0 lg:shadow-[0_-8px_20px_-14px_rgba(10,15,28,0.28)] xl:fixed xl:bottom-0 xl:left-[15.5rem] xl:right-0 xl:mt-0 xl:h-[4.75rem] xl:pb-0">
         <div className="grid gap-x-6 gap-y-4 px-4 py-4 sm:px-6 xl:h-full xl:grid-cols-[auto_minmax(0,1fr)_13rem_auto] xl:items-end xl:gap-x-4 xl:gap-y-0 xl:py-[0.625rem]">
           <div className="min-w-0 xl:order-1">
             <span id="etq-estatus" className="block text-xs font-medium text-texto-2 xl:leading-4">
@@ -136,7 +140,7 @@ export function BarraCierre({
             <span title={ayuda} className="block">
               <button
                 type="button"
-                disabled={!estatus || descargando}
+                disabled={!estatus || sinDatos || descargando}
                 onClick={descargar}
                 aria-describedby="ayuda-descarga"
                 className="presionable inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-md bg-acento px-5 text-sm font-medium text-sobre-acento hover:bg-acento-fuerte disabled:cursor-not-allowed disabled:bg-hundido disabled:text-texto-3 sm:w-auto xl:h-9"
@@ -188,7 +192,7 @@ export function BarraCierre({
             </label>
           </div>
         </div>
-      </div>
+      </section>
     </>
   );
 }

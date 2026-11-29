@@ -247,23 +247,29 @@ export default function Consulta() {
           </header>
 
           <div className="mt-10 space-y-12">
-            {secciones.map((s, i) => (
-              <TablaSeccion
-                key={s.id}
-                seccion={s}
-                numero={i + 1}
-                slug={slug}
-                documentos={documentos}
-                correcciones={correcciones}
-                aceptados={aceptados}
-                seleccionFila={sel?.fila ?? null}
-                editandoId={editandoId}
-                onCorregir={corregir}
-                onAceptar={aceptar}
-                onEditar={setEditandoId}
-                onAbrir={abrirFila}
-              />
-            ))}
+            {secciones.length === 0 ? (
+              <p className="rounded-lg border border-borde bg-superficie p-6 text-sm text-texto-2">
+                No se extrajeron datos de este expediente. Revisa los documentos y vuelve a procesarlo.
+              </p>
+            ) : (
+              secciones.map((s, i) => (
+                <TablaSeccion
+                  key={s.id}
+                  seccion={s}
+                  numero={i + 1}
+                  slug={slug}
+                  documentos={documentos}
+                  correcciones={correcciones}
+                  aceptados={aceptados}
+                  seleccionFila={sel?.fila ?? null}
+                  editandoId={editandoId}
+                  onCorregir={corregir}
+                  onAceptar={aceptar}
+                  onEditar={setEditandoId}
+                  onAbrir={abrirFila}
+                />
+              ))
+            )}
             {!lg && (
               <section aria-labelledby="titulo-alertas" className="scroll-mt-20">
                 <h2 id="titulo-alertas" className="pb-3 text-base font-semibold tracking-[-0.01em]">
@@ -274,7 +280,7 @@ export default function Consulta() {
             )}
           </div>
         </main>
-        <BarraCierre resultado={resultado} plantilla={resultado.plantilla} correcciones={correcciones} />
+        <BarraCierre resultado={resultado} plantilla={resultado.plantilla} correcciones={correcciones} sinDatos={datos.length === 0} />
       </div>
 
       {lg && (

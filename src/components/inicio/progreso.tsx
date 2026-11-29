@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IconoCheck } from "../iconos";
 
 const PASOS = [
@@ -14,9 +14,14 @@ const CELDAS_POR_PASO = 4;
 
 export function Progreso({ demo, titulo }: { demo: boolean; titulo: string }) {
   const [segundos, setSegundos] = useState(0);
+  const refTitulo = useRef<HTMLHeadingElement | null>(null);
   useEffect(() => {
     const t = setInterval(() => setSegundos((s) => s + 1), 1000);
     return () => clearInterval(t);
+  }, []);
+  // El botón de envío desaparece al procesar: se mueve el foco al título del progreso.
+  useEffect(() => {
+    refTitulo.current?.focus();
   }, []);
   // Avance estimado: el último paso permanece activo hasta que llega la respuesta.
   const paso = Math.min(PASOS.length - 1, Math.floor(segundos / (demo ? 1 : 12)));
@@ -25,7 +30,7 @@ export function Progreso({ demo, titulo }: { demo: boolean; titulo: string }) {
 
   return (
     <section aria-busy="true" aria-labelledby="titulo-progreso" className="mx-auto w-full max-w-2xl py-16">
-      <h1 id="titulo-progreso" className="text-2xl font-semibold">
+      <h1 id="titulo-progreso" ref={refTitulo} tabIndex={-1} className="text-2xl font-semibold outline-none">
         Procesando el expediente
       </h1>
       <p className="mt-2 text-lg text-texto-2">{titulo}</p>

@@ -91,7 +91,7 @@ export function ZonaArchivos({
         <>
           <ul aria-label="Archivos elegidos" className="mt-3 space-y-1.5">
             {archivos.map((f) => (
-              <li key={f.name} className="flex items-center gap-3 rounded-md border border-borde bg-superficie py-1 pl-3 pr-1 text-sm">
+              <li key={f.name} className="flex items-center gap-3 rounded-lg bg-superficie py-1 pl-3 pr-1 text-sm shadow-suave ring-1 ring-borde/50">
                 <i
                   aria-hidden
                   className="bandera"
@@ -105,7 +105,7 @@ export function ZonaArchivos({
                   type="button"
                   aria-label={`Quitar ${f.name}`}
                   onClick={() => onCambio(archivos.filter((x) => x !== f))}
-                  className="presionable grid size-9 place-items-center rounded-md text-texto-3 hover:bg-hundido hover:text-texto"
+                  className="presionable grid size-11 place-items-center rounded-md text-texto-3 hover:bg-hundido hover:text-texto lg:size-9"
                 >
                   <IconoX className="size-4" />
                 </button>

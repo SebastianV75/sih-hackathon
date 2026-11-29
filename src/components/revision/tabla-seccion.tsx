@@ -5,7 +5,7 @@ import { urlDocumento } from "../archivos";
 import { banderaDe } from "../banderas";
 import type { Seccion } from "../extraccion";
 import { fechasLegibles } from "../formato";
-import { IconoCheck, IconoLapiz } from "../iconos";
+import { IconoCheck, IconoChevron, IconoLapiz } from "../iconos";
 import { ChipFuente } from "./fuente";
 import { ESTADOS, estadoDe, idFila, type FilaDato } from "./modelo";
 
@@ -50,7 +50,7 @@ export function TablaSeccion({ seccion, numero, ...resto }: Props) {
       </div>
       <div role="table" aria-label={seccion.titulo} className="@2xl:border-b @2xl:border-borde">
         <div role="rowgroup" className="hidden @2xl:block">
-          <div role="row" className={`${COLUMNAS} border-y border-borde bg-hundido px-3 py-2 text-xs font-medium text-texto-3`}>
+          <div role="row" className={`${COLUMNAS} border-b border-borde px-3 py-2 text-xs font-medium text-texto-3`}>
             <span role="columnheader">Campo</span>
             <span role="columnheader">Dato y cita textual</span>
             <span role="columnheader">Verificación</span>
@@ -78,10 +78,12 @@ export function TablaSeccion({ seccion, numero, ...resto }: Props) {
               />
             ) : f.tipo === "grupo" ? (
               <div key={f.id} role="row" className="pb-2 pt-5 @2xl:px-3">
-                <h3 role="columnheader" className="break-words text-sm font-semibold">
-                  {f.titulo}
-                  {f.detalle && <span className="ml-2 font-normal text-texto-2">{f.detalle}</span>}
-                </h3>
+                <span role="cell">
+                  <h3 className="break-words text-sm font-semibold">
+                    {f.titulo}
+                    {f.detalle && <span className="ml-2 font-normal text-texto-2">{f.detalle}</span>}
+                  </h3>
+                </span>
               </div>
             ) : (
               <div key={f.id} role="row" className="py-3 text-sm text-texto-3 @2xl:px-3">
@@ -136,8 +138,8 @@ function Dato({
       id={idFila(fila.id)}
       role="row"
       data-estado={estado}
-      className={`mb-3 flex scroll-mt-24 flex-col gap-3 rounded-lg border p-4 transition-colors duration-150 @2xl:mb-0 @2xl:items-start @2xl:gap-y-0 @2xl:rounded-none @2xl:border-0 @2xl:border-b @2xl:px-3 @2xl:py-4 @2xl:last:border-b-0 ${COLUMNAS} ${fondo} ${
-        seleccionada ? "border-texto outline-[1.5px] outline-texto @2xl:outline-offset-[-1.5px]" : "border-borde"
+      className={`mb-3 flex scroll-mt-24 flex-col gap-3 rounded-lg p-4 shadow-suave transition-[box-shadow] duration-150 @2xl:mb-0 @2xl:items-start @2xl:gap-y-0 @2xl:rounded-none @2xl:shadow-none @2xl:ring-0 @2xl:border-b @2xl:border-borde @2xl:px-3 @2xl:py-4 @2xl:last:border-b-0 ${COLUMNAS} ${fondo} ${
+        seleccionada ? "ring-[1.5px] ring-texto @2xl:outline-[1.5px] @2xl:outline-texto @2xl:outline-offset-[-1.5px]" : "ring-1 ring-borde/50"
       }`}
     >
       <div role="rowheader" className="break-words text-sm text-texto-2 @2xl:pt-0.5">
@@ -165,7 +167,7 @@ function Dato({
               }
             }}
             onClick={() => onEditar(fila.id)}
-            aria-label={`Corregir ${nombre}: ${mostrado || "sin valor"}${noCoincide && !editado ? " (cita no coincide)" : ""}`}
+            aria-label={`Corregir ${nombre}: ${mostrado || "Sin dato en el expediente"}${noCoincide && !editado ? " (cita no coincide)" : ""}`}
             className="group -mx-2 flex min-h-11 w-[calc(100%+1rem)] items-start gap-2 rounded-md px-2 py-1 text-left transition-colors duration-150 hover:bg-hundido @2xl:min-h-8"
           >
             <span className="min-w-0 flex-1 break-words">
@@ -201,10 +203,10 @@ function Dato({
             aria-expanded={citaAbierta}
             aria-label={`Cita textual: ${dato.cita}`}
             onClick={() => setCitaAbierta(!citaAbierta)}
-            className="mt-1 block w-full max-w-[64ch] rounded-sm text-left"
+            className="mt-1 block min-h-11 w-full max-w-[64ch] rounded-sm text-left lg:min-h-0"
           >
             <span
-              className={`block break-words text-[13.5px] leading-[1.6] text-texto-2 ${citaAbierta ? "" : "line-clamp-3"}`}
+              className={`break-words text-[13.5px] leading-[1.6] text-texto-2 ${citaAbierta ? "block" : "line-clamp-3"}`}
             >
               “
               {noCoincide ? (
@@ -213,6 +215,10 @@ function Dato({
                 <span className={estado === "visual" ? "marca-visual" : estado === "verificado" ? "marca" : ""}>{dato.cita}</span>
               )}
               ”
+            </span>
+            <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-texto-3">
+              <IconoChevron className={`size-3.5 transition-transform duration-150 ${citaAbierta ? "rotate-180" : ""}`} />
+              {citaAbierta ? "Ver menos" : "Ver completa"}
             </span>
           </button>
         ) : estado === "no_encontrado" ? (
