@@ -1,28 +1,59 @@
 import { esMX } from "@clerk/localizations";
 import { ClerkProvider } from "@clerk/nextjs";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { apariencia } from "@/lib/apariencia";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Geist para toda la interfaz; Geist Mono solo para nombres de archivo, páginas, RFC e identificadores.
+const sans = Geist({
+  variable: "--font-geist",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
+const mono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
+const TITULO = "Verbatim: cada dato con su fuente";
+const DESCRIPCION =
+  "Verbatim convierte un expediente de PDFs en un formato listo para firmar. Cada dato lleva su documento, su página y la cita textual, y el sistema comprueba que la cita exista en el PDF.";
+
 export const metadata: Metadata = {
-  title: { default: "Verbatim", template: "%s | Verbatim" },
-  description: "Del expediente al documento, con la fuente de cada dato",
+  metadataBase: new URL(
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "https://verbatim-app-ten.vercel.app",
+  ),
+  title: { default: TITULO, template: "%s | Verbatim" },
+  description: DESCRIPCION,
+  applicationName: "Verbatim",
+  openGraph: {
+    type: "website",
+    locale: "es_MX",
+    siteName: "Verbatim",
+    title: TITULO,
+    description: DESCRIPCION,
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITULO,
+    description: DESCRIPCION,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0f19" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="es-MX" className={`${sans.variable} ${mono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <ClerkProvider appearance={apariencia} localization={esMX} signInUrl="/entrar" signUpUrl="/registro">
           {children}

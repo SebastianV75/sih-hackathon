@@ -8,11 +8,11 @@ export const metadata: Metadata = { title: "Entrar" };
 
 export default function PaginaEntrar() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center gap-6 px-4 py-12">
-      <Link href="/" aria-label="Verbatim: ir al inicio" className="rounded-lg">
+    <main className="flex w-full flex-1 flex-col items-center gap-6 bg-lienzo px-4 py-12">
+      <Link href="/" aria-label="Verbatim: ir al inicio" className="rounded-sm">
         <Marca grande />
       </Link>
-      <Suspense fallback={<div aria-busy="true" className="h-96 w-full animate-pulse rounded-xl bg-hundido" />}>
+      <Suspense fallback={<div aria-busy="true" className="h-96 w-full max-w-md animate-pulse rounded-lg bg-relleno" />}>
         <SignIn />
       </Suspense>
     </main>

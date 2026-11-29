@@ -1,59 +1,84 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { IconoCheck, IconoGiro } from "../iconos";
+import { useEffect, useRef, useState } from "react";
+import { IconoCheck } from "../iconos";
 
 const PASOS = [
-  "Leyendo documentos",
-  "Extrayendo datos",
-  "Verificando citas",
-  "Consultando fuentes",
-  "Generando alertas",
+  "Lectura de los documentos",
+  "Extracción de los datos",
+  "Cotejo de cada cita con el original",
+  "Consulta de registros externos",
+  "Redacción de alertas",
 ];
+const CELDAS_POR_PASO = 4;
 
 export function Progreso({ demo, titulo }: { demo: boolean; titulo: string }) {
   const [segundos, setSegundos] = useState(0);
+  const refTitulo = useRef<HTMLHeadingElement | null>(null);
   useEffect(() => {
     const t = setInterval(() => setSegundos((s) => s + 1), 1000);
     return () => clearInterval(t);
   }, []);
+  // El botón de envío desaparece al procesar: se mueve el foco al título del progreso.
+  useEffect(() => {
+    refTitulo.current?.focus();
+  }, []);
   // Avance estimado: el último paso permanece activo hasta que llega la respuesta.
   const paso = Math.min(PASOS.length - 1, Math.floor(segundos / (demo ? 1 : 12)));
+  const total = PASOS.length * CELDAS_POR_PASO;
+  const llenas = paso * CELDAS_POR_PASO;
 
   return (
-    <section aria-busy="true" className="mx-auto mt-8 w-full max-w-xl rounded-xl border border-borde bg-superficie p-4">
-      <h2 className="text-lg font-semibold">{titulo}</h2>
-      <p className="mt-1 text-sm text-texto-2">
-        Procesando…{" "}
-        {demo ? "Es un expediente de demostración." : "Puede tardar de 30 a 90 segundos. Deja abierta esta página."}
+    <section aria-busy="true" aria-labelledby="titulo-progreso" className="mx-auto w-full max-w-2xl py-16">
+      <h1 id="titulo-progreso" ref={refTitulo} tabIndex={-1} className="text-2xl font-semibold outline-none">
+        Procesando el expediente
+      </h1>
+      <p className="mt-2 text-lg text-texto-2">{titulo}</p>
+      <p className="mt-4 text-texto-2">
+        {demo
+          ? "Expediente de demostración: se abre en unos segundos."
+          : "Suele tardar de 30 a 90 segundos. Mantén esta página abierta."}
       </p>
       <p className="sr-only" role="status">
         Paso {paso + 1} de {PASOS.length}: {PASOS[paso]}
       </p>
-      <ol className="mt-4 space-y-2">
+      <div aria-hidden className="mt-8 grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}>
+        {Array.from({ length: total }, (_, i) => (
+          <i
+            key={i}
+            className={`h-2.5 rounded-[2px] ${
+              i < llenas
+                ? "bg-marca"
+                : i < llenas + CELDAS_POR_PASO
+                  ? i === llenas
+                    ? "bg-marca"
+                    : "animate-pulse bg-marca/60"
+                  : "bg-relleno"
+            }`}
+          />
+        ))}
+      </div>
+      <ol className="mt-6 space-y-1">
         {PASOS.map((p, i) => (
-          <li key={p} aria-current={i === paso ? "step" : undefined} className="flex items-center gap-3 text-sm">
+          <li
+            key={p}
+            aria-current={i === paso ? "step" : undefined}
+            className={`flex items-center gap-3 py-1.5 text-sm ${
+              i === paso ? "font-medium text-texto" : i < paso ? "text-texto-2" : "text-texto-3"
+            }`}
+          >
             <span
-              className={`grid size-6 shrink-0 place-items-center rounded-full ${
-                i < paso ? "bg-acento text-sobre-acento" : i === paso ? "bg-acento-suave text-acento" : "bg-hundido"
+              className={`grid size-5 shrink-0 place-items-center rounded-full border ${
+                i < paso ? "border-transparent bg-marca text-tinta-marca" : i === paso ? "border-texto" : "border-borde"
               }`}
             >
-              {i < paso ? <IconoCheck className="size-4" /> : i === paso ? <IconoGiro className="size-4" /> : null}
+              {i < paso ? <IconoCheck className="size-3" /> : null}
             </span>
-            <span className={i === paso ? "font-medium" : i < paso ? "text-texto-2" : "text-texto-3"}>{p}</span>
+            {p}
           </li>
         ))}
       </ol>
-      <div aria-hidden className="mt-4 space-y-2">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="grid animate-pulse grid-cols-[1fr_2fr_1fr] gap-3">
-            <span className="h-4 rounded bg-hundido" />
-            <span className="h-4 rounded bg-hundido" />
-            <span className="h-4 rounded bg-hundido" />
-          </div>
-        ))}
-      </div>
-      <p className="mt-2 text-right text-xs tabular-nums text-texto-3">{segundos} s</p>
+      <p className="folio mt-4 text-right text-texto-3">{segundos} s</p>
     </section>
   );
 }

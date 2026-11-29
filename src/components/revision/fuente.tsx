@@ -1,56 +1,58 @@
 "use client";
 
-import { useState } from "react";
-import { IconoArchivo } from "../iconos";
+import { IconoSalida } from "../iconos";
 
-/** Documento y página como enlace; la cita se ve recortada y se expande en su lugar. */
-export function Fuente({
+/**
+ * Chip de fuente: bandera del documento y "documento · p. N". Abre la página en el panel;
+ * el icono contiguo abre el PDF en una pestaña nueva.
+ */
+export function ChipFuente({
   documento,
   pagina,
-  cita,
+  color,
   url,
+  seleccionada = false,
+  onAbrir,
+  nota,
 }: {
   documento: string;
   pagina: number | null;
-  cita: string | null;
+  color: string;
   url: string | null;
+  seleccionada?: boolean;
+  onAbrir: () => void;
+  /** Texto adicional, p. ej. "escaneada". */
+  nota?: string;
 }) {
-  const [abierta, setAbierta] = useState(false);
-  const texto = pagina ? `${documento}, p. ${pagina}` : documento;
-  const contenido = (
-    <>
-      <IconoArchivo className="size-4 shrink-0" />
-      <span className="min-w-0 break-all tabular-nums">{texto}</span>
-    </>
-  );
-
+  const folio = `${documento}${pagina ? ` · p. ${pagina}` : ""}${nota ? ` · ${nota}` : ""}`;
+  const etiqueta = pagina ? `${documento}, página ${pagina}` : documento;
   return (
-    <div className="min-w-0">
+    <span className="inline-flex max-w-full items-center gap-0.5">
+      <button
+        type="button"
+        onClick={onAbrir}
+        aria-pressed={seleccionada}
+        aria-label={`Ver ${folio} en el panel`}
+        className={`presionable inline-flex min-h-11 min-w-0 items-center gap-2 rounded-md py-1 pl-2 pr-2.5 lg:min-h-8 ${
+          seleccionada ? "bg-acento text-sobre-acento shadow-boton" : "bg-relleno text-texto-2 hover:bg-relleno-2 hover:text-texto"
+        }`}
+      >
+        <i aria-hidden className="bandera" style={{ ["--bandera-color" as string]: color, height: 14, width: 6 }} />
+        <span translate="no" className="folio truncate" title={folio}>
+          {folio}
+        </span>
+      </button>
       {url ? (
         <a
           href={url}
           target="_blank"
           rel="noreferrer"
-          aria-label={`Abrir ${texto} en una pestaña nueva`}
-          className="flex min-h-10 items-center gap-2 rounded-lg text-xs font-medium text-acento hover:underline"
+          aria-label={`Abrir ${etiqueta} en una pestaña nueva`}
+          className="presionable grid size-11 shrink-0 place-items-center rounded-md text-texto-3 hover:bg-relleno hover:text-texto lg:size-8"
         >
-          {contenido}
+          <IconoSalida className="size-4" />
         </a>
-      ) : (
-        <span title="El archivo ya no está disponible en esta sesión" className="flex min-h-10 items-center gap-2 text-xs text-texto-2">
-          {contenido}
-        </span>
-      )}
-      {cita && (
-        <button
-          type="button"
-          aria-expanded={abierta}
-          onClick={() => setAbierta(!abierta)}
-          className="flex min-h-10 w-full items-start rounded-lg text-left text-xs text-texto-2 hover:text-texto"
-        >
-          <span className={`max-w-[70ch] break-words ${abierta ? "block" : "line-clamp-2"}`}>“{cita}”</span>
-        </button>
-      )}
-    </div>
+      ) : null}
+    </span>
   );
 }

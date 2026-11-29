@@ -56,6 +56,20 @@ const dictamen: Etiquetas = {
     tipoLugar: "Tipo de lugar",
     coincideConGiro: "Giro",
     juzgado: "Juzgado",
+    nombre: "Nombre",
+    acciones: "Acciones",
+    porcentaje: "Porcentaje del capital",
+    cargo: "Cargo",
+    escritura: "Escritura",
+    fecha: "Fecha",
+    facultades: "Facultades",
+    lista: "Lista",
+    similitud: "Similitud",
+    vigente: "Vigencia",
+    expediente: "Expediente del juicio",
+    estado: "Estado procesal",
+    domicilio: "Domicilio",
+    existe: "¿Existe el domicilio?",
   },
   elementos: {
     accionistas: "Accionista",
@@ -90,6 +104,10 @@ const domicilio: Etiquetas = {
     maps: "Domicilio (mapas)",
     tipoLugar: "Tipo de lugar",
     fechaConsulta: "Fecha de consulta",
+    existe: "¿Existe el domicilio?",
+    esHabitacionOLocal: "¿Es habitación o local?",
+    nombreBuscado: "Buscado",
+    nombreEncontrado: "Encontrado",
   },
   elementos: {},
   booleanos: {
@@ -109,6 +127,7 @@ const vacio: Etiquetas = { campos: {}, elementos: {}, booleanos: {}, riesgo: [],
 export function humanizar(clave: string): string {
   const s = clave
     .replace(/([a-záéíóúñ0-9])([A-ZÁÉÍÓÚÑ])/g, "$1 $2")
+    .replace(/([A-ZÁÉÍÓÚÑ])([A-ZÁÉÍÓÚÑ][a-záéíóúñ])/g, "$1 $2")
     .replace(/[_-]+/g, " ")
     .toLowerCase();
   return s.charAt(0).toUpperCase() + s.slice(1);

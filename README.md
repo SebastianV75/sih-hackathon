@@ -9,7 +9,7 @@
 
 Verbatim llena cualquier formato a partir de un expediente de documentos (PDF, incluso escaneados) y deja cada dato con su fuente: documento, página y la cita textual exacta. El código comprueba que esa cita exista en el PDF. Si no existe, el dato no se da por bueno.
 
-**[Probar la demo en vivo](https://sih-hackathon-iota.vercel.app)**: cinco expedientes de ejemplo, sin registro. Genera el Word y la vista de revisión.
+**[Probar la demo en vivo](https://verbatim-app-ten.vercel.app)**: cinco expedientes de ejemplo, sin registro. Genera el Word y la vista de revisión.
 
 ## El problema
 
@@ -30,6 +30,22 @@ PDF → texto por página → extracción (valor + documento + página + cita)
     → verificación de citas → fuentes externas → alertas
     → revisión humana → Word editable
 ```
+
+## Cómo se ve
+
+La portada muestra un dato de ejemplo con su cita sobre la página real del PDF:
+
+![Portada de Verbatim: la página del acta con la cita resaltada y, encima, el dato con su fuente](docs/capturas/portada.png)
+
+La revisión lista cada dato con su cita resaltada y un color de bandera por documento. Al elegir una fuente, el panel derecho muestra la página real del PDF, acercada a la cita. El amarillo marca una cita verificada y el azul, una página escaneada que hay que cotejar a simple vista. Arriba, una celda por dato resume el estado de todo el formato; abajo, la barra de decisión reúne estatus, observaciones, abogado y la descarga del Word.
+
+![Revisión de un expediente: tabla de datos con citas, panel con la página del PDF y barra de decisión](docs/capturas/revision.png)
+
+En pantallas pequeñas la tabla ocupa todo el ancho y el documento se abre en una hoja a pantalla completa, con los mismos controles de zoom.
+
+![Vista móvil: revisión y hoja del documento con la cita resaltada](docs/capturas/movil.png)
+
+Las capturas son del expediente de demostración «Empresa con problemas» (datos ficticios).
 
 ## Qué lo hace distinto
 
@@ -64,8 +80,8 @@ El mismo motor sirve para cualquier trámite que consista en leer documentos y l
 Requiere Node.js 20 o superior.
 
 ```bash
-git clone https://github.com/SebastianV75/sih-hackathon.git
-cd sih-hackathon
+git clone https://github.com/SebastianV75/verbatim.git
+cd verbatim
 npm ci
 cp .env.example .env.local   # completa las dos claves de Clerk
 npm run dev
