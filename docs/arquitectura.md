@@ -176,7 +176,7 @@ Sirve un PDF de `expedientes-demo/` en línea, para abrir la fuente de un dato. 
 
 ## Interfaz
 
-No cambia el motor, las plantillas ni las rutas de API. El estilo es claro: Geist, fondo blanco, barra lateral oscura y la cita resaltada como con marcatexto (amarillo = verificada, azul = cotejar en una página escaneada). Cada documento del expediente tiene un color de bandera. El modo oscuro sigue la preferencia del sistema.
+No cambia el motor, las plantillas ni las rutas de API. El estilo es claro: Geist, fondo blanco, barra lateral oscura y la cita resaltada como con marcatexto (amarillo = verificada, azul = cotejar en una página escaneada). Cada documento del expediente tiene un color de bandera. Solo hay modo claro: la interfaz no cambia con la preferencia de color del sistema.
 
 - **Inicio**: selector de plantilla, formulario generado desde `entradas`, arrastrar y soltar PDF, expedientes de demostración y panel de progreso. Un ejemplo muestra la página real de un PDF con su cita resaltada.
 - **Revisión**: encabezado con una celda por dato (estado de verificación y aceptación) y su leyenda con conteos, que incluye los datos con valor pero sin cita; tablas por sección con campo, valor editable, fuente, estado y aceptación; barra lateral con secciones y documentos.
