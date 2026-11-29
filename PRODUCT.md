@@ -38,7 +38,7 @@ La fuente de cada dato se verifica por código: el sistema comprueba que la cita
 
 - Nombre: Verbatim. Lema: "Palabra por palabra: cada dato con su fuente."
 - Sensación pedida por el usuario: tech preciso, software serio y moderno. Referencia de nivel de acabado: Stripe.
-- Rechazado: el rediseño editorial del PR #9 (serif, papel crema, verde, líneas finas) por anticuado, con poco impacto, tabla densa y verificación poco visible. También rechazada la primera UI por verse genérica.
+- Interfaz actual («Marcatexto»): solo modo claro, Geist, barra lateral oscura y la cita resaltada como con marcatexto (amarillo: verificada; azul: cotejar en una página escaneada). Debe verse precisa y moderna, no genérica, con la verificación visible de un vistazo.
 
 ## Evidence on Hand
 
