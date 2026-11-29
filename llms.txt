@@ -1,0 +1,40 @@
+# Verbatim
+
+> Verbatim convierte un expediente de PDFs en un formato Word lleno y listo para firmar. Cada dato lleva documento, página y cita textual, y el código (no el modelo) verifica que la cita exista en esa página del PDF. Plantillas incluidas: Dictamen Legal de Persona Moral y Ficha de verificación de domicilio. Para abogados y analistas de cumplimiento en México. Track "SI for Paperwork" (Equity Link). Demo en vivo sin cuenta: https://verbatim-app-ten.vercel.app. Los datos y las fuentes externas de la demo son ficticios y simulados.
+
+Documentación en español. Stack: Next.js 16, React 19, TypeScript, Tailwind 4, unpdf, docx, Zod, Clerk. No hay pruebas automáticas; la verificación de citas se comprueba con el comando de la guía de evaluación.
+
+## Empezar aquí
+
+- [README](README.md): problema, solución, cómo probar la demo en 1 minuto, cómo correrlo en local y estructura del repositorio.
+- [Guía para evaluadores](docs/evaluacion.md): recorrido de demo, mapa de archivos, dónde y cómo se verifican las citas, decisiones técnicas, limitaciones y siguientes pasos.
+- [Arquitectura](docs/arquitectura.md): flujo, contrato `Plantilla`, estados de verificación, modo demo y real, rutas de API y cómo agregar una plantilla.
+- [Producto](PRODUCT.md): usuarios, propósito y principios.
+
+## Código clave
+
+- [src/motor/verificacion.ts](src/motor/verificacion.ts): verificación de citas por código (`verificarCitas`, `verificarDato`, `normalizarTexto`).
+- [src/motor/proceso.ts](src/motor/proceso.ts): orquestación de una consulta (extracción, verificación, fuentes, alertas).
+- [src/motor/tipos.ts](src/motor/tipos.ts): `Dato`, estados de verificación y contrato `Plantilla`.
+- [src/motor/documentos.ts](src/motor/documentos.ts): texto por página de cada PDF.
+- [src/motor/extraccion.ts](src/motor/extraccion.ts): extracción con modelo (Anthropic u OpenAI) y prompt.
+- [src/motor/docx.ts](src/motor/docx.ts): generación del Word con notas al pie.
+- [src/plantillas/index.ts](src/plantillas/index.ts): registro de plantillas.
+- [src/plantillas/dictamen-persona-moral/](src/plantillas/dictamen-persona-moral/index.ts): dictamen de persona moral.
+- [src/plantillas/verificacion-domicilio/](src/plantillas/verificacion-domicilio/index.ts): ficha de verificación de domicilio.
+- [src/app/api/consulta/route.ts](src/app/api/consulta/route.ts): API de consulta.
+- [src/app/api/dictamen/route.ts](src/app/api/dictamen/route.ts): API que genera el Word.
+- [src/components/revision/visor-pdf.tsx](src/components/revision/visor-pdf.tsx): panel del PDF con la cita resaltada (pdf.js vía unpdf).
+- [src/proxy.ts](src/proxy.ts): barrera de sesión de Clerk.
+- [src/lib/despacho.ts](src/lib/despacho.ts): sesión, despacho, rol y cuota.
+
+## Datos de ejemplo
+
+- [expedientes-demo/README.md](expedientes-demo/README.md): los cinco expedientes ficticios y qué problema tiene cada uno.
+- [docs/ejemplos/README.md](docs/ejemplos/README.md): salidas reales del modo demo (JSON y Word).
+
+## Optional
+
+- [Variables de entorno](.env.example): claves de Clerk (obligatorias) y del modelo (opcionales).
+- [Prueba de extracción real](scripts/probar-extraccion.ts): requiere clave de modelo.
+- [Licencia MIT](LICENSE)

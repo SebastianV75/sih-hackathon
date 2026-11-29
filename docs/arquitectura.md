@@ -50,6 +50,8 @@ export type ContextoAlertas<E, F> = {
   fuentes: F | null;
   /** Entradas tal como las capturó el usuario (sin completar). */
   entradas: Record<string, string>;
+  /** Fecha y hora del resultado (ISO); la fecha de consulta de las reglas de antigüedad. */
+  generadoEn?: string;
 };
 
 export interface Plantilla<E = unknown, F = unknown> {
@@ -74,11 +76,13 @@ export interface Plantilla<E = unknown, F = unknown> {
   ): Promise<F | null>;
   generarAlertas(ctx: ContextoAlertas<E, F>): Alerta[];
   generarDocx(resultado: ResultadoConsulta<E, F>, revision: Revision, sello?: Sello): Promise<Buffer>;
+  /** Nombre del archivo de descarga; si falta se usa `<id>.docx`. */
+  nombreArchivo?(resultado: ResultadoConsulta<E, F>): string;
   demos: Demo[];
 }
 ```
 
-Una alerta es `{ nivel: "alta" | "media" | "baja", tipo: "faltante" | "inconsistencia" | "lista" | "vigencia" | "domicilio" | "facultades", mensaje, fuente? }`. La revisión es `{ estatus, observaciones, correcciones }`, con `correcciones` indexado por ruta del dato (por ejemplo `datosGenerales.denominacion`).
+Una alerta es `{ nivel: "alta" | "media" | "baja", tipo: "faltante" | "inconsistencia" | "lista" | "vigencia" | "domicilio" | "facultades", mensaje, fuente? }`. La revisión es `{ estatus, observaciones, correcciones, abogado? }`, con `correcciones` indexado por ruta del dato (por ejemplo `datosGenerales.denominacion`).
 
 ## Verificación de citas
 
@@ -99,7 +103,7 @@ Normalización (`normalizarTexto`): minúsculas, sin acentos, comillas y guiones
 
 | | Demo | Real |
 |---|---|---|
-| Cuándo | `demo=<slug>` en la solicitud, o no hay ninguna clave configurada | Hay clave (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY` o `PROVEEDOR_MODELO`) y no se pasa `demo` |
+| Cuándo | `demo=<slug>` en la solicitud, o no hay ninguna clave configurada | Hay clave (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY` o `PROVEEDOR_MODELO`), no se pasa `demo` y hay sesión con despacho |
 | Extracción | Lee `expedientes-demo/<slug>/esperado.json` y la valida con el esquema de la plantilla | Llama al modelo con los PDF subidos |
 | Texto de PDF | Se lee de los PDF de la carpeta demo | Se lee de los archivos subidos |
 | Verificación, fuentes, alertas, Word | Se ejecutan de verdad | Se ejecutan de verdad |
@@ -124,6 +128,10 @@ El prompt (`construirPrompt`) fija las reglas: extraer solo lo que está literal
 ### `GET /api/plantillas`
 
 Respuesta: lista de `{ id, nombre, descripcion, entradas: Entrada[], demos: Demo[] }`. La interfaz genera sus formularios a partir de esto.
+
+### Sesión y demo en las rutas
+
+Con Clerk, `src/proxy.ts` exige sesión a los `POST` a `/api/consulta` y `/api/dictamen` que no lleven `?demo=1` (la interfaz agrega esa marca en las demos). El proxy no lee el cuerpo, así que cada ruta vuelve a decidir por el campo `demo` del cuerpo: con `demo` no pide sesión y nunca llama al modelo; sin `demo` exige sesión y despacho activo (`src/lib/despacho.ts`) y, para exportar, el rol `org:admin`. Una consulta real que sube archivos y usa modelo cuenta contra la cuota diaria del despacho (429 al agotarla).
 
 ### `POST /api/consulta` (multipart/form-data)
 
@@ -163,12 +171,15 @@ Errores: `{ "error": "..." }` con 400 (formulario inválido, sin expediente, sin
   "revision": {
     "estatus": "procedente | procedente_con_observaciones | no_procedente",
     "observaciones": "texto libre",
-    "correcciones": { "datosGenerales.denominacion": "valor corregido" }
+    "correcciones": { "datosGenerales.denominacion": "valor corregido" },
+    "abogado": "nombre de quien revisa (opcional)"
   }
 }
 ```
 
-Valida `resultado` con `plantilla.esquemaResultado` y `revision` con `Revision`. Respuesta 200: el `.docx` (`Content-Disposition: attachment`, nombre `dictamen-<rfc>.docx`, o `dictamen-legal.docx` si la plantilla no tiene entrada `rfc`). Error de validación: 400 `{ "error": "..." }`; plantilla desconocida: 404.
+En una demo basta `{ "plantilla", "demo": "<slug>", "revision" }`: el servidor ignora cualquier `resultado` enviado, recalcula el resultado desde el expediente ficticio y marca el Word como «DEMOSTRACIÓN». En un resultado real, el Word termina con el bloque «Elaborado por» (usuario, correo, despacho y fecha, leídos de Clerk).
+
+Valida `resultado` con `plantilla.esquemaResultado` y `revision` con `Revision`. Respuesta 200: el `.docx` (`Content-Disposition: attachment`; el nombre lo define `nombreArchivo` de la plantilla: `dictamen-<rfc>.docx` o `dictamen-legal.docx` en el dictamen, `ficha-domicilio-<titular>.docx` en la ficha). Errores: 401 o 403 sin sesión, sin despacho o sin rol de socio (resultado real); 400 por validación; 404 por plantilla o demo desconocidos.
 
 ### `GET /api/documento?slug=<demo>&nombre=<archivo>.pdf`
 
