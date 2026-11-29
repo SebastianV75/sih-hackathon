@@ -100,7 +100,7 @@ export default function Consulta() {
   if (!resultado) {
     return (
       <main className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-8">
-        <div className="border-b border-borde pb-5">
+        <div className="pb-5">
           <Marca grande />
         </div>
         {listo ? (
@@ -111,7 +111,7 @@ export default function Consulta() {
             </p>
             <Link
               href="/"
-              className="presionable mt-6 inline-flex h-11 items-center rounded-md bg-acento px-5 font-medium text-sobre-acento hover:bg-acento-fuerte"
+              className="presionable mt-6 inline-flex h-11 items-center rounded-md bg-acento px-5 font-medium text-sobre-acento shadow-boton hover:bg-acento-fuerte"
             >
               Abrir un expediente
             </Link>
@@ -119,7 +119,7 @@ export default function Consulta() {
         ) : (
           <div aria-busy="true" aria-label="Cargando la consulta" className="mt-6 space-y-3">
             {[0, 1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-10 animate-pulse rounded-md bg-hundido" />
+              <div key={i} className="h-10 animate-pulse rounded-md bg-relleno" />
             ))}
           </div>
         )}
@@ -224,7 +224,7 @@ export default function Consulta() {
         onAlertas={() => setPestana("alertas")}
       />
 
-      <div className="flex min-h-dvh min-w-0 flex-col">
+      <div className="flex min-h-dvh min-w-0 flex-col bg-lienzo">
         <BarraSuperior secciones={nav} activa={activa ?? nav[0]?.id ?? null} />
         <main id="revision" tabIndex={-1} className="@container min-w-0 flex-1 px-4 pb-16 pt-8 focus:outline-none sm:px-6">
           <header>
@@ -248,7 +248,7 @@ export default function Consulta() {
 
           <div className="mt-10 space-y-12">
             {secciones.length === 0 ? (
-              <p className="rounded-lg border border-borde bg-superficie p-6 text-sm text-texto-2">
+              <p className="rounded-lg bg-superficie p-6 text-sm text-texto-2 shadow-suave">
                 No se extrajeron datos de este expediente. Revisa los documentos y vuelve a procesarlo.
               </p>
             ) : (
@@ -286,7 +286,7 @@ export default function Consulta() {
       {lg && (
         <aside
           aria-label="Documento y alertas"
-          className="sticky top-0 h-dvh min-w-0 self-start border-l border-borde bg-hundido xl:h-[calc(100dvh-4.75rem)]"
+          className="sticky top-0 h-dvh min-w-0 self-start bg-hundido xl:h-[calc(100dvh-4.75rem)]"
         >
           <PanelLateral
             pestana={pestana}
@@ -307,7 +307,7 @@ export default function Consulta() {
               <Dialog.Title className="text-base font-semibold">Documento</Dialog.Title>
               <Dialog.Close
                 aria-label="Cerrar el documento"
-                className="presionable grid size-11 place-items-center rounded-md border border-borde bg-superficie text-texto-2 hover:text-texto"
+                className="presionable grid size-11 place-items-center rounded-md bg-elevada text-texto-2 shadow-suave hover:text-texto hover:shadow-tarjeta"
               >
                 <IconoX className="size-4" />
               </Dialog.Close>

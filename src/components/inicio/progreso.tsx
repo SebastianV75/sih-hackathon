@@ -53,7 +53,7 @@ export function Progreso({ demo, titulo }: { demo: boolean; titulo: string }) {
                   ? i === llenas
                     ? "bg-marca"
                     : "animate-pulse bg-marca/60"
-                  : "bg-hundido"
+                  : "bg-relleno"
             }`}
           />
         ))}

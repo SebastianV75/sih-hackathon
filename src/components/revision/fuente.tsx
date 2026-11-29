@@ -33,8 +33,8 @@ export function ChipFuente({
         onClick={onAbrir}
         aria-pressed={seleccionada}
         aria-label={`Ver ${folio} en el panel`}
-        className={`presionable inline-flex min-h-11 min-w-0 items-center gap-2 rounded-lg bg-superficie py-1 pl-2 pr-2.5 text-texto-2 ring-1 transition-[box-shadow] hover:ring-control hover:text-texto lg:min-h-8 ${
-          seleccionada ? "ring-[1.5px] ring-texto text-texto" : "ring-borde/60"
+        className={`presionable inline-flex min-h-11 min-w-0 items-center gap-2 rounded-md py-1 pl-2 pr-2.5 lg:min-h-8 ${
+          seleccionada ? "bg-acento text-sobre-acento shadow-boton" : "bg-relleno text-texto-2 hover:bg-relleno-2 hover:text-texto"
         }`}
       >
         <i aria-hidden className="bandera" style={{ ["--bandera-color" as string]: color, height: 14, width: 6 }} />
@@ -48,7 +48,7 @@ export function ChipFuente({
           target="_blank"
           rel="noreferrer"
           aria-label={`Abrir ${etiqueta} en una pestaña nueva`}
-          className="presionable grid size-11 shrink-0 place-items-center rounded-md text-texto-3 hover:bg-hundido hover:text-texto lg:size-8"
+          className="presionable grid size-11 shrink-0 place-items-center rounded-md text-texto-3 hover:bg-relleno hover:text-texto lg:size-8"
         >
           <IconoSalida className="size-4" />
         </a>

@@ -46,15 +46,15 @@ export function ZonaArchivos({
           setArrastrando(false);
           agregar(e.dataTransfer.files);
         }}
-        className={`mt-4 flex cursor-pointer flex-col items-center rounded-lg border border-dashed px-4 py-9 text-center transition-colors duration-150 ease-out has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-enlace ${
+        className={`group mt-4 flex cursor-pointer flex-col items-center rounded-lg border-[1.5px] border-dashed px-4 py-9 text-center shadow-campo transition-colors duration-150 ease-out has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-enlace ${
           arrastrando
             ? "border-texto bg-hundido"
             : error
               ? "border-error bg-error-suave"
-              : "border-linea bg-superficie hover:border-control hover:bg-hundido/60"
+              : "border-transparent bg-hundido hover:border-control"
         }`}
       >
-        <span className="grid size-10 place-items-center rounded-full border border-borde bg-superficie text-texto-2">
+        <span className="grid size-10 place-items-center rounded-full bg-elevada text-texto-2 shadow-suave transition-[transform,box-shadow] duration-150 ease-out group-hover:-translate-y-0.5 group-hover:shadow-tarjeta">
           <IconoSubir className="size-5" />
         </span>
         <span className="mt-3 text-sm font-medium">Arrastra aquí los PDF del expediente</span>
@@ -91,7 +91,7 @@ export function ZonaArchivos({
         <>
           <ul aria-label="Archivos elegidos" className="mt-3 space-y-1.5">
             {archivos.map((f) => (
-              <li key={f.name} className="flex items-center gap-3 rounded-lg bg-superficie py-1 pl-3 pr-1 text-sm shadow-suave ring-1 ring-borde/50">
+              <li key={f.name} className="flex items-center gap-3 rounded-lg bg-superficie py-1 pl-3 pr-1 text-sm shadow-suave">
                 <i
                   aria-hidden
                   className="bandera"
@@ -105,7 +105,7 @@ export function ZonaArchivos({
                   type="button"
                   aria-label={`Quitar ${f.name}`}
                   onClick={() => onCambio(archivos.filter((x) => x !== f))}
-                  className="presionable grid size-11 place-items-center rounded-md text-texto-3 hover:bg-hundido hover:text-texto lg:size-9"
+                  className="presionable grid size-11 place-items-center rounded-md text-texto-3 hover:bg-relleno hover:text-texto lg:size-9"
                 >
                   <IconoX className="size-4" />
                 </button>

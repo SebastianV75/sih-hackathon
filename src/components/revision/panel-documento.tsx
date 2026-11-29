@@ -59,7 +59,7 @@ export function PanelDocumento({
             href={abrir}
             target="_blank"
             rel="noreferrer"
-            className="presionable inline-flex h-11 shrink-0 items-center gap-1.5 rounded-md border border-borde bg-superficie px-2.5 text-[13px] font-medium text-texto-2 hover:border-control hover:text-texto lg:h-9"
+            className="presionable inline-flex h-11 shrink-0 items-center gap-1.5 rounded-md bg-elevada px-2.5 text-[13px] font-medium text-texto-2 shadow-suave hover:text-texto hover:shadow-tarjeta lg:h-9"
           >
             Abrir PDF
             <IconoSalida className="size-4" />
@@ -67,7 +67,7 @@ export function PanelDocumento({
         )}
       </div>
 
-      <div className="mx-4 min-h-0 flex-1 overflow-hidden rounded-lg border border-borde bg-superficie">
+      <div className="mx-4 min-h-0 flex-1 overflow-hidden rounded-lg bg-superficie shadow-tarjeta">
         {base ? (
           <VisorPagina url={base} pagina={seleccion.pagina} cita={seleccion.cita} tono={tonoDe(estado)} />
         ) : (
@@ -78,7 +78,7 @@ export function PanelDocumento({
       </div>
 
       {fila ? (
-        <div className="m-4 mt-3 rounded-lg bg-superficie p-4 shadow-suave ring-1 ring-borde/50">
+        <div className="m-4 mt-3 rounded-lg bg-elevada p-4 shadow-tarjeta">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-xs text-texto-3">{fila.contexto && fila.contexto !== fila.etiqueta ? `${fila.contexto} · ${fila.etiqueta}` : fila.etiqueta}</p>
@@ -96,8 +96,8 @@ export function PanelDocumento({
               type="button"
               aria-pressed={aceptado}
               onClick={() => onAceptar(fila.id)}
-              className={`presionable inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-md border px-3 text-[13px] font-medium lg:h-9 ${
-                aceptado ? "border-exito/40 bg-exito-suave text-exito" : "border-transparent bg-acento text-sobre-acento hover:bg-acento-fuerte"
+              className={`presionable inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-md px-3 text-[13px] font-medium lg:h-9 ${
+                aceptado ? "bg-exito text-sobre-exito shadow-boton" : "bg-acento text-sobre-acento shadow-boton hover:bg-acento-fuerte"
               }`}
             >
               {aceptado && <IconoCheck className="size-4" />}
@@ -106,7 +106,7 @@ export function PanelDocumento({
             <button
               type="button"
               onClick={() => onCorregir(fila.id)}
-              className="presionable inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-md border border-control bg-superficie px-3 text-[13px] font-medium text-texto-2 hover:border-texto hover:text-texto lg:h-9"
+              className="presionable inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-md bg-relleno px-3 text-[13px] font-medium text-texto hover:bg-relleno-2 lg:h-9"
             >
               <IconoLapiz className="size-4" />
               Corregir

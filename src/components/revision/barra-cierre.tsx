@@ -15,7 +15,7 @@ const TEXTO: Partial<Record<Estatus, string>> = {
 };
 
 const CAMPO =
-  "block w-full rounded-md border border-control bg-superficie px-3 text-base text-texto transition-colors duration-150 hover:border-texto-3 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-enlace sm:text-sm";
+  "block w-full rounded-md border border-control bg-superficie px-3 text-base text-texto shadow-campo transition-colors duration-150 hover:border-texto-3 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-enlace sm:text-sm";
 
 /** Etiqueta corta del segmento a ≥1280 px, donde la barra cabe en una sola fila. */
 const CORTO: Partial<Record<Estatus, string>> = { procedente_con_observaciones: "Con observaciones" };
@@ -101,7 +101,7 @@ export function BarraCierre({
     <>
       {/* A ≥1280 px la barra va fija y ocupa el ancho de la tabla y el panel: este espacio evita que tape el final. */}
       <div aria-hidden className="mt-auto hidden h-[4.75rem] xl:block" />
-      <section aria-label="Decisión del documento" className="z-20 mt-auto border-t border-borde bg-fondo pb-[env(safe-area-inset-bottom)] lg:sticky lg:bottom-0 lg:shadow-[0_-8px_20px_-14px_rgba(10,15,28,0.28)] xl:fixed xl:bottom-0 xl:left-[15.5rem] xl:right-0 xl:mt-0 xl:h-[4.75rem] xl:pb-0">
+      <section aria-label="Decisión del documento" className="z-20 mt-auto bg-superficie pb-[env(safe-area-inset-bottom)] shadow-barra lg:sticky lg:bottom-0 xl:fixed xl:bottom-0 xl:left-[15.5rem] xl:right-0 xl:mt-0 xl:h-[4.75rem] xl:pb-0">
         <div className="grid gap-x-6 gap-y-4 px-4 py-4 sm:px-6 xl:h-full xl:grid-cols-[auto_minmax(0,1fr)_13rem_auto] xl:items-end xl:gap-x-4 xl:gap-y-0 xl:py-[0.625rem]">
           <div className="min-w-0 xl:order-1">
             <span id="etq-estatus" className="block text-xs font-medium text-texto-2 xl:leading-4">
@@ -114,7 +114,7 @@ export function BarraCierre({
                 setEstatus((v[0] as Estatus | undefined) ?? null);
                 setMensaje(null);
               }}
-              className="mt-1 flex flex-col overflow-hidden rounded-md border border-control bg-superficie sm:inline-flex sm:flex-row"
+              className="mt-1 flex flex-col gap-0.5 rounded-md bg-relleno p-0.5 shadow-campo sm:inline-flex sm:flex-row"
             >
               {Estatus.options.map((e) => (
                 <Toggle
@@ -122,7 +122,7 @@ export function BarraCierre({
                   value={e}
                   aria-label={TEXTO[e] ?? humanizar(e)}
                   title={TEXTO[e] ?? humanizar(e)}
-                  className="presionable flex h-11 items-center justify-center whitespace-nowrap border-b border-control px-4 text-[13px] font-medium text-texto-2 outline-none last:border-b-0 hover:bg-hundido hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-enlace data-[pressed]:bg-acento data-[pressed]:text-sobre-acento sm:h-10 sm:border-b-0 sm:border-r sm:last:border-r-0 xl:h-[2.125rem] xl:px-3"
+                  className="presionable flex h-11 items-center justify-center whitespace-nowrap rounded-[5px] px-4 text-[13px] font-medium text-texto-2 outline-none not-data-[pressed]:hover:bg-elevada not-data-[pressed]:hover:text-texto not-data-[pressed]:hover:shadow-suave focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-enlace data-[pressed]:bg-acento data-[pressed]:text-sobre-acento data-[pressed]:shadow-boton sm:h-10 xl:h-[2.125rem] xl:px-3"
                 >
                   {CORTO[e] ? (
                     <>
@@ -143,7 +143,7 @@ export function BarraCierre({
                 disabled={!estatus || sinDatos || descargando}
                 onClick={descargar}
                 aria-describedby="ayuda-descarga"
-                className="presionable inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-md bg-acento px-5 text-sm font-medium text-sobre-acento hover:bg-acento-fuerte disabled:cursor-not-allowed disabled:bg-hundido disabled:text-texto-3 sm:w-auto xl:h-9"
+                className="presionable inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-md bg-acento px-5 text-sm font-medium text-sobre-acento shadow-boton hover:bg-acento-fuerte disabled:cursor-not-allowed disabled:bg-relleno disabled:text-texto-3 disabled:shadow-none sm:w-auto xl:h-9"
               >
                 {descargando ? <IconoGiro /> : <IconoDescarga />}
                 {descargando ? "Generando documento…" : "Descargar Word"}
@@ -154,7 +154,7 @@ export function BarraCierre({
               aria-live="polite"
               className={`flex max-w-xs items-start gap-1 text-xs tabular-nums ${
                 mensaje
-                  ? `${mensaje.error ? "text-error" : "text-exito"} xl:absolute xl:bottom-full xl:right-6 xl:mb-2 xl:max-w-sm xl:rounded-md xl:border xl:border-borde xl:bg-fondo xl:px-3 xl:py-2 xl:shadow-tarjeta`
+                  ? `${mensaje.error ? "text-error" : "text-exito"} xl:absolute xl:bottom-full xl:right-6 xl:mb-2 xl:max-w-sm xl:rounded-md xl:bg-elevada xl:px-3 xl:py-2 xl:shadow-elevada`
                   : "text-texto-3 xl:sr-only"
               }`}
             >

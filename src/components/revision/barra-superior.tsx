@@ -8,7 +8,7 @@ import type { ItemNav } from "./riel";
 /** Barra superior compacta (<1280 px): marca, menú de secciones y salida. */
 export function BarraSuperior({ secciones, activa }: { secciones: ItemNav[]; activa: string | null }) {
   return (
-    <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-borde bg-fondo px-4 py-2 sm:px-8 xl:hidden">
+    <header className="sticky top-0 z-30 flex items-center gap-2 bg-superficie px-4 py-2 shadow-tarjeta sm:px-8 xl:hidden">
       <Link href="/" aria-label="Verbatim: abrir otro expediente" className="flex min-h-11 items-center rounded-sm">
         <Marca grande />
       </Link>
@@ -23,7 +23,7 @@ export function BarraSuperior({ secciones, activa }: { secciones: ItemNav[]; act
             const el = document.getElementById(`seccion-${e.target.value}`);
             el?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
           }}
-          className="h-11 w-full appearance-none truncate rounded-md border border-control bg-superficie pl-3 pr-9 text-sm font-medium text-texto"
+          className="h-11 w-full appearance-none truncate rounded-md border border-control bg-superficie pl-3 pr-9 text-sm font-medium text-texto shadow-campo"
         >
           <option value="" disabled>
             Secciones
@@ -40,7 +40,7 @@ export function BarraSuperior({ secciones, activa }: { secciones: ItemNav[]; act
         href="/"
         aria-label="Abrir otro expediente"
         title="Abrir otro expediente"
-        className="presionable inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-md border border-control text-texto-2 hover:border-texto hover:text-texto lg:w-auto lg:px-3.5"
+        className="presionable inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-md bg-relleno text-texto-2 hover:bg-relleno-2 hover:text-texto lg:w-auto lg:px-3.5"
       >
         <IconoCarpeta className="size-4" />
         <span className="hidden text-sm font-medium lg:inline">Abrir otro expediente</span>

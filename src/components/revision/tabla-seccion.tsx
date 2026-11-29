@@ -48,9 +48,9 @@ export function TablaSeccion({ seccion, numero, ...resto }: Props) {
           </span>
         )}
       </div>
-      <div role="table" aria-label={seccion.titulo} className="@2xl:border-b @2xl:border-borde">
+      <div role="table" aria-label={seccion.titulo} className="@2xl:rounded-lg @2xl:bg-superficie @2xl:shadow-suave">
         <div role="rowgroup" className="hidden @2xl:block">
-          <div role="row" className={`${COLUMNAS} border-b border-borde px-3 py-2 text-xs font-medium text-texto-3`}>
+          <div role="row" className={`${COLUMNAS} border-b border-borde px-4 pb-2 pt-3 text-xs font-medium text-texto-3`}>
             <span role="columnheader">Campo</span>
             <span role="columnheader">Dato y cita textual</span>
             <span role="columnheader">Verificación</span>
@@ -77,7 +77,7 @@ export function TablaSeccion({ seccion, numero, ...resto }: Props) {
                 onAbrir={onAbrir}
               />
             ) : f.tipo === "grupo" ? (
-              <div key={f.id} role="row" className="pb-2 pt-5 @2xl:px-3">
+              <div key={f.id} role="row" className="pb-2 pt-5 @2xl:px-4">
                 <span role="cell">
                   <h3 className="break-words text-sm font-semibold">
                     {f.titulo}
@@ -86,7 +86,7 @@ export function TablaSeccion({ seccion, numero, ...resto }: Props) {
                 </span>
               </div>
             ) : (
-              <div key={f.id} role="row" className="py-3 text-sm text-texto-3 @2xl:px-3">
+              <div key={f.id} role="row" className="py-3 text-sm text-texto-3 @2xl:px-4">
                 <span role="cell">{f.texto}</span>
               </div>
             ),
@@ -132,14 +132,17 @@ function Dato({
   const volver = useRef(false);
   const [citaAbierta, setCitaAbierta] = useState(false);
 
-  const fondo = seleccionada ? "bg-acento-suave" : aceptado ? "bg-exito-suave" : "bg-superficie @2xl:bg-transparent";
+  // Elegida: la fila se levanta y sobresale de la tabla. Aceptada: tinte verde.
+  const fondo = seleccionada ? "bg-elevada" : aceptado ? "bg-exito-suave" : "bg-superficie @2xl:bg-transparent";
   return (
     <div
       id={idFila(fila.id)}
       role="row"
       data-estado={estado}
-      className={`mb-3 flex scroll-mt-24 flex-col gap-3 rounded-lg p-4 shadow-suave transition-[box-shadow] duration-150 @2xl:mb-0 @2xl:items-start @2xl:gap-y-0 @2xl:rounded-none @2xl:shadow-none @2xl:ring-0 @2xl:border-b @2xl:border-borde @2xl:px-3 @2xl:py-4 @2xl:last:border-b-0 ${COLUMNAS} ${fondo} ${
-        seleccionada ? "ring-[1.5px] ring-texto @2xl:outline-[1.5px] @2xl:outline-texto @2xl:outline-offset-[-1.5px]" : "ring-1 ring-borde/50"
+      className={`relative mb-3 flex scroll-mt-24 flex-col gap-3 rounded-lg p-4 transition-[box-shadow,background-color] duration-150 @2xl:mb-0 @2xl:items-start @2xl:gap-y-0 @2xl:border-b @2xl:py-4 @2xl:last:border-b-0 ${COLUMNAS} ${fondo} ${
+        seleccionada
+          ? "z-10 shadow-elevada @2xl:-mx-2 @2xl:border-transparent @2xl:px-6"
+          : "shadow-suave @2xl:rounded-none @2xl:border-borde @2xl:px-4 @2xl:shadow-none @2xl:last:rounded-b-lg"
       }`}
     >
       <div role="rowheader" className="break-words text-sm text-texto-2 @2xl:pt-0.5">
@@ -168,7 +171,7 @@ function Dato({
             }}
             onClick={() => onEditar(fila.id)}
             aria-label={`Corregir ${nombre}: ${mostrado || "Sin dato en el expediente"}${noCoincide && !editado ? " (cita no coincide)" : ""}`}
-            className="group -mx-2 flex min-h-11 w-[calc(100%+1rem)] items-start gap-2 rounded-md px-2 py-1 text-left transition-colors duration-150 hover:bg-hundido @2xl:min-h-8"
+            className="group -mx-2 flex min-h-11 w-[calc(100%+1rem)] items-start gap-2 rounded-md px-2 py-1 text-left transition-colors duration-150 hover:bg-relleno @2xl:min-h-8"
           >
             <span className="min-w-0 flex-1 break-words">
               {mostrado ? (
@@ -184,7 +187,7 @@ function Dato({
               )}
               {editado && (
                 <>
-                  <span className="ml-2 inline-block whitespace-nowrap rounded-sm bg-hundido px-1.5 align-[0.1em] text-xs font-medium text-texto">
+                  <span className="ml-2 inline-block whitespace-nowrap rounded-sm bg-relleno px-1.5 align-[0.1em] text-xs font-medium text-texto">
                     Corregido
                   </span>
                   {dato.valor && (
@@ -255,7 +258,7 @@ function Dato({
             type="button"
             onClick={() => onEditar(fila.id)}
             aria-label={`Capturar ${nombre}`}
-            className="presionable inline-flex h-11 items-center justify-center rounded-md border border-control bg-superficie px-3 text-[13px] font-medium text-texto-2 hover:border-texto hover:text-texto @2xl:h-9"
+            className="presionable inline-flex h-11 items-center justify-center rounded-md bg-relleno px-3 text-[13px] font-medium text-texto hover:bg-relleno-2 @2xl:h-9"
           >
             Capturar
           </button>
@@ -265,10 +268,10 @@ function Dato({
           aria-pressed={aceptado}
           aria-label={`${aceptado ? "Quitar aceptación de" : "Aceptar"} ${nombre}`}
           onClick={() => onAceptar(fila.id)}
-          className={`presionable inline-flex h-11 items-center justify-center gap-1.5 rounded-md border px-3 text-[13px] font-medium @2xl:h-9 ${
+          className={`presionable inline-flex h-11 items-center justify-center gap-1.5 rounded-md px-3 text-[13px] font-medium @2xl:h-9 ${
             aceptado
-              ? "border-exito/40 bg-exito-suave text-exito"
-              : "border-control bg-superficie text-texto-2 hover:border-texto hover:text-texto"
+              ? "bg-exito text-sobre-exito shadow-boton"
+              : "bg-relleno text-texto hover:bg-relleno-2"
           }`}
         >
           {aceptado && <IconoCheck className="size-4" />}
@@ -322,7 +325,7 @@ function Editor({
           }
         }}
         rows={Math.min(8, Math.max(2, Math.ceil(borrador.length / 40)))}
-        className="w-full rounded-md border border-texto bg-superficie px-2.5 py-1.5 text-[15px] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-enlace"
+        className="w-full rounded-md border border-texto bg-superficie px-2.5 py-1.5 text-[15px] shadow-campo focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-enlace"
       />
       <p className="mt-1 text-xs text-texto-3">Enter guarda la corrección · Esc la descarta</p>
     </>

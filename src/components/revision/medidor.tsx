@@ -6,7 +6,7 @@ import { ESTADOS, irAFila, type DatoPlano, type Estado } from "./modelo";
 const CELDA: Record<Estado, string> = {
   verificado: "bg-marca text-tinta-marca",
   visual: "bg-marca-visual text-tinta-marca",
-  no_encontrado: "border-[1.5px] border-dashed border-error bg-fondo text-error",
+  no_encontrado: "border-[1.5px] border-dashed border-error bg-superficie text-error",
   no_coincide: "bg-error text-sobre-acento",
   sin_cita: "border border-control bg-hundido text-texto-3",
 };

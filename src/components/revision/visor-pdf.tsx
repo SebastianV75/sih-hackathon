@@ -324,7 +324,7 @@ export function VisorPagina({
         : undefined;
   const pct = ajusteAncho ? Math.round((escala / ajusteAncho) * 100) : 0;
   const BTN =
-    "presionable grid size-11 shrink-0 place-items-center rounded-md text-texto-2 hover:bg-hundido hover:text-texto disabled:cursor-not-allowed disabled:opacity-40 lg:size-8";
+    "presionable grid size-11 shrink-0 place-items-center rounded-md text-texto-2 hover:bg-relleno hover:text-texto disabled:cursor-not-allowed disabled:opacity-40 lg:size-8";
 
   return (
     <div className="flex h-full min-h-0 flex-col">

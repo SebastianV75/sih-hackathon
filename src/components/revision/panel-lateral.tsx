@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 export type PestanaPanel = "documento" | "alertas";
 
 const TAB =
-  "presionable relative inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium text-texto-3 outline-none hover:text-texto data-[active]:bg-superficie data-[active]:text-texto data-[active]:shadow-[0_0_0_1px_var(--borde),0_1px_2px_rgba(10,15,28,0.06)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-enlace";
+  "presionable relative inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium text-texto-3 outline-none hover:text-texto data-[active]:bg-elevada data-[active]:text-texto data-[active]:shadow-suave focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-enlace";
 
 /** Panel derecho con las pestañas Documento y Alertas. */
 export function PanelLateral({
@@ -34,7 +34,7 @@ export function PanelLateral({
           Alertas
           <span
             className={`rounded-full px-1.5 text-xs tabular-nums ${
-              hayAltas ? "bg-error-suave text-error" : "bg-hundido text-texto-2"
+              hayAltas ? "bg-error-suave text-error" : "bg-relleno text-texto-2"
             }`}
           >
             {nAlertas}

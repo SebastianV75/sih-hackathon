@@ -71,11 +71,11 @@ export function PanelFuentes({ fuentes, t, nivel = 3 }: { fuentes: unknown; t: T
           No hay registros para esta consulta. Verifica el dato directamente en la fuente.
         </p>
       ) : (
-        <div className="mt-3 space-y-2.5">
+        <div className="mt-3 space-y-3">
           {bloques.map(([clave, v]) => {
             const riesgo = t.riesgo.includes(clave);
             return (
-              <div key={clave} className="rounded-lg bg-superficie p-3.5 shadow-suave ring-1 ring-borde/50">
+              <div key={clave} className="rounded-lg bg-superficie p-4 shadow-suave">
                 <Sub className="mb-1.5 text-[13px] font-semibold">{t.campo(clave)}</Sub>
                 {Array.isArray(v) ? (
                   v.length === 0 ? (
@@ -102,7 +102,7 @@ export function PanelFuentes({ fuentes, t, nivel = 3 }: { fuentes: unknown; t: T
             );
           })}
           {simples.length > 0 && (
-            <div className="rounded-lg bg-superficie p-3.5 shadow-suave ring-1 ring-borde/50">
+            <div className="rounded-lg bg-superficie p-4 shadow-suave">
               <Registro datos={Object.fromEntries(simples)} t={t} />
             </div>
           )}
